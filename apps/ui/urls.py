@@ -1,0 +1,35 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path('', views.dashboard, name='dashboard'),
+    path('datatools/', views.get_data_tools, name='get_data_tools'),
+    path('downloads/analysis-tool/', views.download_analysis_tool, name='download_analysis_tool'),
+    path('downloads/validation-tool/', views.download_validation_tool, name='download_validation_tool'),
+    path('explore-data/', views.explore_data, name='explore_data'),
+    path('explore-data/report/', views.explore_data_report, name='explore_data_report'),
+    path('advanced-analysis/', views.advanced_analysis, name='advanced_analysis'),
+    path('advanced-analysis/update/', views.analysis_update, name='analysis_update'),
+    path('advanced-analysis/export/', views.analysis_export, name='analysis_export'),
+    path('people/', views.people_list, name='people_list'),
+    path('people/check-names/', views.person_check_names, name='person_check_names'),
+    path('people/export/', views.people_export, name='people_export'),
+    path('people/<int:pk>/', views.person_detail, name='person_detail'),
+    path('people/<int:pk>/edit/', views.person_update, name='person_update'),
+    path('people/<int:pk>/delete/', views.person_delete, name='person_delete'),
+    path('clinics/', views.clinics_list, name='clinics_list'),
+    path('clinics/check-code/', views.clinic_check_code, name='clinic_check_code'),
+    path('clinics/export/', views.clinics_export, name='clinics_export'),
+    path('clinics/<int:pk>/', views.clinic_detail, name='clinic_detail'),
+    path('clinics/<int:pk>/edit/', views.clinic_update, name='clinic_update'),
+    path('clinics/<int:pk>/delete/', views.clinic_delete, name='clinic_delete'),
+    path('reports/', views.reports, name='reports'),
+    path('reports/login/', views.report_login, name='report_login'),
+    path('reports/upload/', views.report_upload, name='report_upload'),
+    path('reports/queries/', views.report_queries, name='report_queries'),
+    path('reports/harmonization/', views.report_harmonization, name='report_harmonization'),
+    path('reports/download/', views.report_download, name='report_download'),
+    path('person-add/', views.person_add, name='person_add'),
+    path('clinic-add/', views.clinic_add, name='clinic_add'),
+]

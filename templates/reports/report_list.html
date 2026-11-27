@@ -1,0 +1,650 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Reports — POMS Malawi{% endblock %}
+
+{% block page_header %}
+<div>
+    <h2 class="text-xl font-bold text-gray-900">Reports</h2>
+    <p class="text-sm text-gray-500">System activity, uploads, clinic query submissions, harmonization, and downloads</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-3" x-data="{ openReport: null }">
+    <!-- 1. User Login Report -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
+        <button type="button"
+                @click="openReport = (openReport === 'login' ? null : 'login')"
+                class="w-full px-5 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition cursor-pointer">
+            <span class="text-base font-semibold text-gray-900">User Login Report</span>
+            <span class="text-xs text-gray-500 transition-transform duration-200" :class="openReport === 'login' ? 'rotate-180' : ''">&#9660;</span>
+        </button>
+
+        <div x-show="openReport === 'login'" x-transition class="border-t border-gray-200 p-6 bg-gray-50/40">
+            <div class="flex items-center justify-between pb-4 mb-5 border-b border-gray-200">
+                <h3 class="text-lg font-bold text-gray-900">User Login Report</h3>
+                <button type="button" @click="openReport = null" class="text-xs font-medium text-gray-600 hover:text-gray-900 cursor-pointer">
+                    &lsaquo; Back to reports
+                </button>
+            </div>
+
+            <form id="formLoginReport" class="max-w-xl space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="loginFromDate" class="block text-xs font-semibold uppercase text-gray-600 mb-1">From</label>
+                        <input id="loginFromDate" name="FromDate" type="text" value="19-11-2025" autocomplete="off" placeholder="dd-mm-yyyy"
+                               class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 cursor-pointer">
+                    </div>
+                    <div>
+                        <label for="loginToDate" class="block text-xs font-semibold uppercase text-gray-600 mb-1">To</label>
+                        <input id="loginToDate" name="ToDate" type="text" value="19-11-2026" autocomplete="off" placeholder="dd-mm-yyyy"
+                               class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 cursor-pointer">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="filteriso" class="block text-xs font-semibold uppercase text-gray-600 mb-1">Country</label>
+                    <select id="filteriso" name="filteriso" disabled
+                            class="w-full rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-sm text-gray-500 cursor-not-allowed">
+                        <option value="0">-- show all countries --</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-3 pt-2">
+                    <button type="button" onclick="downloadReport('{% url 'report_login' %}', 'formLoginReport')"
+                            class="px-4 py-2 rounded-lg bg-gray-900 hover:bg-black text-white text-sm font-semibold transition cursor-pointer">
+                        Download
+                    </button>
+                    <button type="button" onclick="viewLoginReport()"
+                            class="px-5 py-2 rounded-lg bg-[#c84b00] hover:bg-[#a83f00] text-white text-sm font-semibold transition cursor-pointer">
+                        View report
+                    </button>
+                </div>
+            </form>
+
+            <div id="loginReportResult" class="mt-6"></div>
+        </div>
+    </div>
+
+    <!-- 2. Upload Report -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
+        <button type="button"
+                @click="openReport = (openReport === 'upload' ? null : 'upload')"
+                class="w-full px-5 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition cursor-pointer">
+            <span class="text-base font-semibold text-gray-900">Upload Report</span>
+            <span class="text-xs text-gray-500 transition-transform duration-200" :class="openReport === 'upload' ? 'rotate-180' : ''">&#9660;</span>
+        </button>
+
+        <div x-show="openReport === 'upload'" x-transition class="border-t border-gray-200 p-6 bg-gray-50/40">
+            <div class="flex items-center justify-between pb-4 mb-5 border-b border-gray-200">
+                <h3 class="text-lg font-bold text-gray-900">Upload Report</h3>
+                <button type="button" @click="openReport = null" class="text-xs font-medium text-gray-600 hover:text-gray-900 cursor-pointer">
+                    &lsaquo; Back to reports
+                </button>
+            </div>
+
+            <form id="formUploadReport" class="max-w-xl space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="uploadFromDate" class="block text-xs font-semibold uppercase text-gray-600 mb-1">From</label>
+                        <input id="uploadFromDate" name="FromDate" type="text" value="19-11-2025" autocomplete="off" placeholder="dd-mm-yyyy"
+                               class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 cursor-pointer">
+                    </div>
+                    <div>
+                        <label for="uploadToDate" class="block text-xs font-semibold uppercase text-gray-600 mb-1">To</label>
+                        <input id="uploadToDate" name="ToDate" type="text" value="19-11-2026" autocomplete="off" placeholder="dd-mm-yyyy"
+                               class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 cursor-pointer">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="uploadRecordType" class="block text-xs font-semibold uppercase text-gray-600 mb-1">Type of records</label>
+                    <select id="uploadRecordType" name="Filter"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800">
+                        <option value="All" selected>-show all records-</option>
+                        <option value="PWM">E-plant clinics (data collection application)</option>
+                        <option value="PWC">Paper-based clinics (data entry template)</option>
+                        <option value="PWD">Paper-based clinics (desktop data collection application)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-3 pt-2">
+                    <button type="button" onclick="downloadReport('{% url 'report_upload' %}', 'formUploadReport')"
+                            class="px-4 py-2 rounded-lg bg-gray-900 hover:bg-black text-white text-sm font-semibold transition cursor-pointer">
+                        Download
+                    </button>
+                    <button type="button" onclick="viewUploadReport()"
+                            class="px-5 py-2 rounded-lg bg-[#c84b00] hover:bg-[#a83f00] text-white text-sm font-semibold transition cursor-pointer">
+                        View report
+                    </button>
+                </div>
+            </form>
+
+            <div id="uploadReportResult" class="mt-6"></div>
+        </div>
+    </div>
+
+    <!-- 3. Submitted Clinic Queries -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
+        <button type="button"
+                @click="openReport = (openReport === 'queries' ? null : 'queries')"
+                class="w-full px-5 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition cursor-pointer">
+            <span class="text-base font-semibold text-gray-900">Submitted Clinic Queries</span>
+            <span class="text-xs text-gray-500 transition-transform duration-200" :class="openReport === 'queries' ? 'rotate-180' : ''">&#9660;</span>
+        </button>
+
+        <div x-show="openReport === 'queries'" x-transition class="border-t border-gray-200 p-6 bg-gray-50/40">
+            <div class="flex items-center justify-between pb-4 mb-5 border-b border-gray-200">
+                <h3 class="text-lg font-bold text-gray-900">Submitted Clinic Queries</h3>
+                <button type="button" @click="openReport = null" class="text-xs font-medium text-gray-600 hover:text-gray-900 cursor-pointer">
+                    &lsaquo; Back to reports
+                </button>
+            </div>
+
+            <form id="formSubmittedQueries" class="max-w-xl space-y-4">
+                <div>
+                    <label for="queryYear" class="block text-xs font-semibold uppercase text-gray-600 mb-1">Year</label>
+                    <select id="queryYear" name="Year"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800">
+                        <option value="2026" selected>2026</option>
+                        <option value="2025">2025</option>
+                        <option value="2024">2024</option>
+                        <option value="2023">2023</option>
+                        <option value="2022">2022</option>
+                        <option value="2021">2021</option>
+                        <option value="2020">2020</option>
+                        <option value="2019">2019</option>
+                        <option value="2018">2018</option>
+                        <option value="2017">2017</option>
+                        <option value="2016">2016</option>
+                        <option value="2015">2015</option>
+                    </select>
+                </div>
+
+                <div>
+                    <span class="block text-xs font-semibold uppercase text-gray-600 mb-1.5">Report View</span>
+                    <div class="space-y-1.5 text-sm text-gray-700">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="ReportViewType" value="ClinicCode" checked class="text-pomsGreen">
+                            <span>By clinic code</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="ReportViewType" value="PlantDoctor" class="text-pomsGreen">
+                            <span>By plant doctor</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="queryBatchType" class="block text-xs font-semibold uppercase text-gray-600 mb-1">Type of records</label>
+                    <select id="queryBatchType" name="BatchType"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800">
+                        <option value="" selected>-show all records-</option>
+                        <option value="PWM">E-plant clinics (data collection application)</option>
+                        <option value="PWC">Paper-based clinics (data entry template)</option>
+                        <option value="PWD">Paper-based clinics (desktop data collection application)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-3 pt-2">
+                    <button type="button" onclick="downloadReport('{% url 'report_queries' %}', 'formSubmittedQueries')"
+                            class="px-4 py-2 rounded-lg bg-gray-900 hover:bg-black text-white text-sm font-semibold transition cursor-pointer">
+                        Download
+                    </button>
+                    <button type="button" onclick="viewQueriesReport()"
+                            class="px-5 py-2 rounded-lg bg-[#c84b00] hover:bg-[#a83f00] text-white text-sm font-semibold transition cursor-pointer">
+                        View report
+                    </button>
+                </div>
+            </form>
+
+            <div id="queriesReportResult" class="mt-6"></div>
+        </div>
+    </div>
+
+    <!-- 4. Records Pending Harmonization -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
+        <button type="button"
+                @click="openReport = (openReport === 'harmonization' ? null : 'harmonization')"
+                class="w-full px-5 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition cursor-pointer">
+            <span class="text-base font-semibold text-gray-900">Records Pending Harmonization</span>
+            <span class="text-xs text-gray-500 transition-transform duration-200" :class="openReport === 'harmonization' ? 'rotate-180' : ''">&#9660;</span>
+        </button>
+
+        <div x-show="openReport === 'harmonization'" x-transition class="border-t border-gray-200 p-6 bg-gray-50/40">
+            <div class="flex items-center justify-between pb-4 mb-5 border-b border-gray-200">
+                <h3 class="text-lg font-bold text-gray-900">Records Pending Harmonization</h3>
+                <button type="button" @click="openReport = null" class="text-xs font-medium text-gray-600 hover:text-gray-900 cursor-pointer">
+                    &lsaquo; Back to reports
+                </button>
+            </div>
+
+            <form id="formPendingHarmonization" class="max-w-xl space-y-4">
+                <div>
+                    <label for="harmBatchType" class="block text-xs font-semibold uppercase text-gray-600 mb-1">Type of records</label>
+                    <select id="harmBatchType" name="BatchType"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800">
+                        <option value="" selected>-show all records-</option>
+                        <option value="PWM">E-plant clinics (data collection application)</option>
+                        <option value="PWC">Paper-based clinics (data entry template)</option>
+                        <option value="PWD">Paper-based clinics (desktop data collection application)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-3 pt-2">
+                    <button type="button" onclick="downloadReport('{% url 'report_harmonization' %}', 'formPendingHarmonization')"
+                            class="px-4 py-2 rounded-lg bg-gray-900 hover:bg-black text-white text-sm font-semibold transition cursor-pointer">
+                        Download
+                    </button>
+                    <button type="button" onclick="viewHarmonizationReport()"
+                            class="px-5 py-2 rounded-lg bg-[#c84b00] hover:bg-[#a83f00] text-white text-sm font-semibold transition cursor-pointer">
+                        View report
+                    </button>
+                </div>
+            </form>
+
+            <div id="harmonizationReportResult" class="mt-6"></div>
+        </div>
+    </div>
+
+    <!-- 5. Download Report -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
+        <button type="button"
+                @click="openReport = (openReport === 'download' ? null : 'download')"
+                class="w-full px-5 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition cursor-pointer">
+            <span class="text-base font-semibold text-gray-900">Download Report</span>
+            <span class="text-xs text-gray-500 transition-transform duration-200" :class="openReport === 'download' ? 'rotate-180' : ''">&#9660;</span>
+        </button>
+
+        <div x-show="openReport === 'download'" x-transition class="border-t border-gray-200 p-6 bg-gray-50/40">
+            <div class="flex items-center justify-between pb-4 mb-5 border-b border-gray-200">
+                <h3 class="text-lg font-bold text-gray-900">Download Report</h3>
+                <button type="button" @click="openReport = null" class="text-xs font-medium text-gray-600 hover:text-gray-900 cursor-pointer">
+                    &lsaquo; Back to reports
+                </button>
+            </div>
+
+            <form id="formDownloadReport" class="max-w-xl space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="dlFromDate" class="block text-xs font-semibold uppercase text-gray-600 mb-1">From</label>
+                        <input id="dlFromDate" name="FromDate" type="text" value="19-11-2025" autocomplete="off" placeholder="dd-mm-yyyy"
+                               class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 cursor-pointer">
+                    </div>
+                    <div>
+                        <label for="dlToDate" class="block text-xs font-semibold uppercase text-gray-600 mb-1">To</label>
+                        <input id="dlToDate" name="ToDate" type="text" value="19-11-2026" autocomplete="off" placeholder="dd-mm-yyyy"
+                               class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 cursor-pointer">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="CountryFilter" class="block text-xs font-semibold uppercase text-gray-600 mb-1">Country</label>
+                    <select id="CountryFilter" name="CountryFilter" disabled
+                            class="w-full rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-sm text-gray-500 cursor-not-allowed">
+                        <option selected>-show all records-</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="RoleFilter" class="block text-xs font-semibold uppercase text-gray-600 mb-1">User Role</label>
+                    <select id="RoleFilter" name="RoleFilter" disabled
+                            class="w-full rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-sm text-gray-500 cursor-not-allowed">
+                        <option selected>-show all records-</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-3 pt-2">
+                    <button type="button" onclick="downloadReport('{% url 'report_download' %}', 'formDownloadReport')"
+                            class="px-4 py-2 rounded-lg bg-gray-900 hover:bg-black text-white text-sm font-semibold transition cursor-pointer">
+                        Download
+                    </button>
+                    <button type="button" onclick="viewDownloadReport()"
+                            class="px-5 py-2 rounded-lg bg-[#c84b00] hover:bg-[#a83f00] text-white text-sm font-semibold transition cursor-pointer">
+                        View report
+                    </button>
+                </div>
+            </form>
+
+            <div id="downloadReportResult" class="mt-6"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const REPORT_URLS = {
+    login: "{% url 'report_login' %}",
+    upload: "{% url 'report_upload' %}",
+    queries: "{% url 'report_queries' %}",
+    harmonization: "{% url 'report_harmonization' %}",
+    download: "{% url 'report_download' %}"
+};
+
+function escapeReportHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+}
+
+function reportFormParams(formId) {
+    const form = document.getElementById(formId);
+    const params = new URLSearchParams();
+    if (!form) return params;
+    new FormData(form).forEach(function (value, key) {
+        params.append(key, value);
+    });
+    return params;
+}
+
+function downloadReport(url, formId) {
+    const params = reportFormParams(formId);
+    params.set("format", "csv");
+    window.location.href = url + "?" + params.toString();
+}
+
+function fetchReport(url, formId) {
+    const params = reportFormParams(formId);
+    return fetch(url + "?" + params.toString(), { headers: { "Accept": "application/json" } })
+        .then(function (response) {
+            if (!response.ok) throw new Error("Report request failed");
+            return response.json();
+        });
+}
+
+function reportLoading(targetId) {
+    const target = document.getElementById(targetId);
+    if (target) {
+        target.innerHTML = '<div class="p-4 rounded-lg border border-gray-200 bg-white text-sm text-gray-600">Loading report…</div>';
+    }
+    return target;
+}
+
+function reportError(targetId) {
+    const target = document.getElementById(targetId);
+    if (target) {
+        target.innerHTML = '<div class="p-4 rounded-lg border border-yellow-200 bg-yellow-50 text-sm text-yellow-800">The report could not be loaded. Please try again.</div>';
+    }
+}
+
+function emptyReportRow(colspan, message) {
+    return '<tr><td colspan="' + colspan + '" class="px-4 py-8 text-center text-sm text-gray-500">' + escapeReportHtml(message) + '</td></tr>';
+}
+
+function renderLoginReport(data, targetId) {
+    const rows = data.rows || [];
+    const body = rows.length
+        ? rows.map(function (row) {
+            return '<tr class="hover:bg-gray-50">' +
+                '<td class="px-4 py-2.5 font-medium text-gray-900">' + escapeReportHtml(row.username) + '</td>' +
+                '<td class="px-4 py-2.5">' + escapeReportHtml(row.email || "-") + '</td>' +
+                '<td class="px-4 py-2.5">' + escapeReportHtml(row.last_login) + '</td>' +
+                '<td class="px-4 py-2.5">' + (row.is_active ? "Yes" : "No") + '</td>' +
+                '<td class="px-4 py-2.5">' + escapeReportHtml(row.date_joined) + '</td>' +
+                '</tr>';
+        }).join("")
+        : emptyReportRow(5, "No user login activity matches the selected dates.");
+
+    document.getElementById(targetId).innerHTML =
+        '<div class="bg-white rounded-lg border border-gray-200 overflow-x-auto">' +
+        '<div class="px-4 py-2.5 bg-gray-50 border-b border-gray-200 text-xs text-gray-600">' +
+        '<strong>' + rows.length + '</strong> user(s) — last activity filtered by login date.</div>' +
+        '<table class="min-w-full divide-y divide-gray-200 text-sm text-left">' +
+        '<thead class="bg-gray-50 text-xs uppercase text-gray-600"><tr>' +
+        '<th class="px-4 py-2.5 font-semibold">Username</th>' +
+        '<th class="px-4 py-2.5 font-semibold">Email</th>' +
+        '<th class="px-4 py-2.5 font-semibold">Last Activity Date</th>' +
+        '<th class="px-4 py-2.5 font-semibold">Active</th>' +
+        '<th class="px-4 py-2.5 font-semibold">Date Joined</th>' +
+        '</tr></thead><tbody class="divide-y divide-gray-100 text-gray-700">' + body + '</tbody></table></div>';
+}
+
+function renderUploadReport(data, targetId) {
+    const rows = data.rows || [];
+    const body = rows.length
+        ? rows.map(function (row) {
+            return '<tr class="hover:bg-gray-50">' +
+                '<td class="px-4 py-2.5 font-mono text-gray-900">' + escapeReportHtml(row.batch_number) + '</td>' +
+                '<td class="px-4 py-2.5">' + escapeReportHtml(row.username) + '</td>' +
+                '<td class="px-4 py-2.5">' + escapeReportHtml(row.source_type) + '</td>' +
+                '<td class="px-4 py-2.5 text-right tabular-nums">' + row.total_records + '</td>' +
+                '<td class="px-4 py-2.5 text-right tabular-nums">' + row.successful_records + '</td>' +
+                '<td class="px-4 py-2.5 text-right tabular-nums">' + row.failed_records + '</td>' +
+                '<td class="px-4 py-2.5">' + escapeReportHtml(row.status) + '</td>' +
+                '<td class="px-4 py-2.5">' + escapeReportHtml(row.uploaded_date) + '</td>' +
+                '</tr>';
+        }).join("")
+        : emptyReportRow(8, "No upload batches match the selected filters.");
+
+    document.getElementById(targetId).innerHTML =
+        '<div class="bg-white rounded-lg border border-gray-200 overflow-x-auto">' +
+        '<div class="px-4 py-2.5 bg-gray-50 border-b border-gray-200 text-xs text-gray-600">' +
+        '<strong>' + rows.length + '</strong> upload batch(es) found.</div>' +
+        '<table class="min-w-full divide-y divide-gray-200 text-sm text-left">' +
+        '<thead class="bg-gray-50 text-xs uppercase text-gray-600"><tr>' +
+        '<th class="px-4 py-2.5 font-semibold">Batch Number</th>' +
+        '<th class="px-4 py-2.5 font-semibold">Username</th>' +
+        '<th class="px-4 py-2.5 font-semibold">Source Type</th>' +
+        '<th class="px-4 py-2.5 font-semibold text-right">Total Rows</th>' +
+        '<th class="px-4 py-2.5 font-semibold text-right">Successful</th>' +
+        '<th class="px-4 py-2.5 font-semibold text-right">Failed</th>' +
+        '<th class="px-4 py-2.5 font-semibold">Status</th>' +
+        '<th class="px-4 py-2.5 font-semibold">Uploaded Date</th>' +
+        '</tr></thead><tbody class="divide-y divide-gray-100 text-gray-700">' + body + '</tbody></table></div>';
+}
+
+function renderQueriesReport(data, targetId) {
+    const rows = data.rows || [];
+    const monthHeaders = data.month_headers || [];
+    const firstColumn = data.view_type === "PlantDoctor" ? "Plant Doctor" : "Clinic Code";
+    const headerCells = monthHeaders.map(function (label) {
+        return '<th class="px-2.5 py-2.5 text-center whitespace-nowrap">' + escapeReportHtml(label) + '</th>';
+    }).join("");
+
+    const body = rows.length
+        ? rows.map(function (row) {
+            const cells = (row.months || []).map(function (value) {
+                return '<td class="px-2.5 py-2.5 text-center tabular-nums">' + value + '</td>';
+            }).join("");
+            return '<tr class="hover:bg-gray-50">' +
+                '<td class="px-4 py-2.5 font-medium text-gray-900 whitespace-nowrap">' + escapeReportHtml(row.label) + '</td>' +
+                cells +
+                '<td class="px-4 py-2.5 text-center font-semibold text-gray-900 tabular-nums">' + row.total + '</td>' +
+                '</tr>';
+        }).join("")
+        : '<tr><td colspan="' + (monthHeaders.length + 2) + '" class="px-4 py-8 text-center text-sm text-gray-500">No submitted clinic queries match the selected year and record type.</td></tr>';
+
+    document.getElementById(targetId).innerHTML =
+        '<div class="bg-white rounded-lg border border-gray-200 overflow-hidden">' +
+        '<div class="px-4 py-2.5 bg-gray-50 border-b border-gray-200 text-xs text-gray-600">' +
+        'Showing <strong>' + escapeReportHtml(data.year) + '</strong> summary grouped by <strong>' + firstColumn + '</strong>' +
+        ' — <strong>' + rows.length + '</strong> group(s).</div>' +
+        '<div class="overflow-x-auto">' +
+        '<table class="min-w-full divide-y divide-gray-200 text-sm">' +
+        '<thead class="bg-gray-50 text-xs font-bold text-gray-800"><tr>' +
+        '<th class="px-4 py-2.5 text-left text-pomsGreen whitespace-nowrap">' + firstColumn + '</th>' +
+        headerCells +
+        '<th class="px-4 py-2.5 text-center font-bold text-gray-900 whitespace-nowrap">Total</th>' +
+        '</tr></thead><tbody class="divide-y divide-gray-100 text-gray-700">' + body + '</tbody></table></div></div>';
+}
+
+function renderHarmonizationReport(data, targetId) {
+    const rows = data.rows || [];
+    const summary = data.summary || {};
+    const body = rows.length
+        ? rows.map(function (row) {
+            return '<tr class="hover:bg-gray-50">' +
+                '<td class="px-4 py-2.5 font-mono">' + escapeReportHtml(row.clinic_code) + '</td>' +
+                '<td class="px-4 py-2.5">' + escapeReportHtml(row.record_type) + '</td>' +
+                '<td class="px-4 py-2.5 text-right tabular-nums">' + row.pending_records + '</td>' +
+                '<td class="px-4 py-2.5">' + escapeReportHtml(row.submitted_by) + '</td>' +
+                '</tr>';
+        }).join("")
+        : emptyReportRow(4, "No records are pending harmonization for the selected record type.");
+
+    document.getElementById(targetId).innerHTML =
+        '<div class="bg-white rounded-lg border border-gray-200 overflow-x-auto">' +
+        '<div class="px-4 py-2.5 bg-gray-50 border-b border-gray-200 text-xs text-gray-600">' +
+        '<strong>' + (summary.raw_pending_fields || 0) + '</strong> pending raw field(s) — ' +
+        '<strong>' + (summary.pending_runs || 0) + '</strong> pending run(s) — ' +
+        '<strong>' + (summary.changes_recorded || 0) + '</strong> harmonization change(s) recorded.</div>' +
+        '<table class="min-w-full divide-y divide-gray-200 text-sm text-left">' +
+        '<thead class="bg-gray-50 text-xs uppercase text-gray-600"><tr>' +
+        '<th class="px-4 py-2.5 font-semibold">Clinic Code</th>' +
+        '<th class="px-4 py-2.5 font-semibold">Record Type</th>' +
+        '<th class="px-4 py-2.5 font-semibold text-right">Pending Records</th>' +
+        '<th class="px-4 py-2.5 font-semibold">Submitted By</th>' +
+        '</tr></thead><tbody class="divide-y divide-gray-100 text-gray-700">' + body + '</tbody></table></div>';
+}
+
+function renderDownloadReport(data, targetId) {
+    const rows = data.rows || [];
+    const body = rows.length
+        ? rows.map(function (row) {
+            return '<tr class="hover:bg-gray-50">' +
+                '<td class="px-4 py-2.5">' + escapeReportHtml(row.date) + '</td>' +
+                '<td class="px-4 py-2.5">' + escapeReportHtml(row.username) + '</td>' +
+                '<td class="px-4 py-2.5 font-mono">' + escapeReportHtml(row.batch_number) + '</td>' +
+                '<td class="px-4 py-2.5">' + escapeReportHtml(row.source_type) + '</td>' +
+                '<td class="px-4 py-2.5 text-right tabular-nums">' + row.records + '</td>' +
+                '<td class="px-4 py-2.5">' + escapeReportHtml(row.status) + '</td>' +
+                '<td class="px-4 py-2.5">' + escapeReportHtml(row.date_range) + '</td>' +
+                '</tr>';
+        }).join("")
+        : emptyReportRow(7, "No download/batch activity matches the selected dates.");
+
+    document.getElementById(targetId).innerHTML =
+        '<div class="bg-white rounded-lg border border-gray-200 overflow-x-auto">' +
+        '<div class="px-4 py-2.5 bg-gray-50 border-b border-gray-200 text-xs text-gray-600">' +
+        escapeReportHtml(data.note || "") + ' <strong>' + rows.length + '</strong> row(s).</div>' +
+        '<table class="min-w-full divide-y divide-gray-200 text-sm text-left">' +
+        '<thead class="bg-gray-50 text-xs uppercase text-gray-600"><tr>' +
+        '<th class="px-4 py-2.5 font-semibold">Date</th>' +
+        '<th class="px-4 py-2.5 font-semibold">Username</th>' +
+        '<th class="px-4 py-2.5 font-semibold">Batch Number</th>' +
+        '<th class="px-4 py-2.5 font-semibold">Source Type</th>' +
+        '<th class="px-4 py-2.5 font-semibold text-right">Records</th>' +
+        '<th class="px-4 py-2.5 font-semibold">Status</th>' +
+        '<th class="px-4 py-2.5 font-semibold">Date Range</th>' +
+        '</tr></thead><tbody class="divide-y divide-gray-100 text-gray-700">' + body + '</tbody></table></div>';
+}
+
+function viewLoginReport() {
+    reportLoading("loginReportResult");
+    fetchReport(REPORT_URLS.login, "formLoginReport")
+        .then(function (data) { renderLoginReport(data, "loginReportResult"); })
+        .catch(function () { reportError("loginReportResult"); });
+}
+
+function viewUploadReport() {
+    reportLoading("uploadReportResult");
+    fetchReport(REPORT_URLS.upload, "formUploadReport")
+        .then(function (data) { renderUploadReport(data, "uploadReportResult"); })
+        .catch(function () { reportError("uploadReportResult"); });
+}
+
+function viewQueriesReport() {
+    reportLoading("queriesReportResult");
+    fetchReport(REPORT_URLS.queries, "formSubmittedQueries")
+        .then(function (data) { renderQueriesReport(data, "queriesReportResult"); })
+        .catch(function () { reportError("queriesReportResult"); });
+}
+
+function viewHarmonizationReport() {
+    reportLoading("harmonizationReportResult");
+    fetchReport(REPORT_URLS.harmonization, "formPendingHarmonization")
+        .then(function (data) { renderHarmonizationReport(data, "harmonizationReportResult"); })
+        .catch(function () { reportError("harmonizationReportResult"); });
+}
+
+function viewDownloadReport() {
+    reportLoading("downloadReportResult");
+    fetchReport(REPORT_URLS.download, "formDownloadReport")
+        .then(function (data) { renderDownloadReport(data, "downloadReportResult"); })
+        .catch(function () { reportError("downloadReportResult"); });
+}
+
+// Initialize Flatpickr for date inputs
+document.addEventListener("DOMContentLoaded", function () {
+    if (typeof flatpickr !== "undefined") {
+        // Login report date pickers
+        const loginFrom = document.getElementById('loginFromDate');
+        const loginTo = document.getElementById('loginToDate');
+        if (loginFrom && loginTo) {
+            const loginFromPicker = flatpickr(loginFrom, {
+                dateFormat: "d-m-Y",
+                allowInput: true,
+                disableMobile: true,
+                onChange: function (dates) {
+                    if (dates.length > 0 && loginToPicker) {
+                        loginToPicker.set("minDate", dates[0]);
+                    }
+                }
+            });
+            const loginToPicker = flatpickr(loginTo, {
+                dateFormat: "d-m-Y",
+                allowInput: true,
+                disableMobile: true,
+                onChange: function (dates) {
+                    if (dates.length > 0 && loginFromPicker) {
+                        loginFromPicker.set("maxDate", dates[0]);
+                    }
+                }
+            });
+            if (loginFrom.value) loginToPicker.set("minDate", flatpickr.parseDate(loginFrom.value, "d-m-Y"));
+            if (loginTo.value) loginFromPicker.set("maxDate", flatpickr.parseDate(loginTo.value, "d-m-Y"));
+        }
+
+        // Upload report date pickers
+        const uploadFrom = document.getElementById('uploadFromDate');
+        const uploadTo = document.getElementById('uploadToDate');
+        if (uploadFrom && uploadTo) {
+            const uploadFromPicker = flatpickr(uploadFrom, {
+                dateFormat: "d-m-Y",
+                allowInput: true,
+                disableMobile: true,
+                onChange: function (dates) {
+                    if (dates.length > 0 && uploadToPicker) uploadToPicker.set("minDate", dates[0]);
+                }
+            });
+            const uploadToPicker = flatpickr(uploadTo, {
+                dateFormat: "d-m-Y",
+                allowInput: true,
+                disableMobile: true,
+                onChange: function (dates) {
+                    if (dates.length > 0 && uploadFromPicker) uploadFromPicker.set("maxDate", dates[0]);
+                }
+            });
+            if (uploadFrom.value) uploadToPicker.set("minDate", flatpickr.parseDate(uploadFrom.value, "d-m-Y"));
+            if (uploadTo.value) uploadFromPicker.set("maxDate", flatpickr.parseDate(uploadTo.value, "d-m-Y"));
+        }
+
+        // Download report date pickers
+        const dlFrom = document.getElementById('dlFromDate');
+        const dlTo = document.getElementById('dlToDate');
+        if (dlFrom && dlTo) {
+            const dlFromPicker = flatpickr(dlFrom, {
+                dateFormat: "d-m-Y",
+                allowInput: true,
+                disableMobile: true,
+                onChange: function (dates) {
+                    if (dates.length > 0 && dlToPicker) dlToPicker.set("minDate", dates[0]);
+                }
+            });
+            const dlToPicker = flatpickr(dlTo, {
+                dateFormat: "d-m-Y",
+                allowInput: true,
+                disableMobile: true,
+                onChange: function (dates) {
+                    if (dates.length > 0 && dlFromPicker) dlFromPicker.set("maxDate", dates[0]);
+                }
+            });
+            if (dlFrom.value) dlToPicker.set("minDate", flatpickr.parseDate(dlFrom.value, "d-m-Y"));
+            if (dlTo.value) dlFromPicker.set("maxDate", flatpickr.parseDate(dlTo.value, "d-m-Y"));
+        }
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,4 @@
+# PHIMS-Web-App
+The MaDiPHS Plant Health Information Management System (PHIMS) is a centralised, web-based platform designed to support the collection, management, validation, analysis and reporting of plant health information across Malawi. The system provides an integrated environment for managing plant clinic operations, plant health professionals, organisations, crop health records, pest and disease diagnoses, and recommendations provided to farmers.
+
+It facilitates the standardisation and harmonisation of plant health data, supports data quality assurance, and provides analytical tools, dashboards, maps and reports to help stakeholders monitor plant health trends, assess the performance of plant health services and make evidence-based decisions. The platform also supports secure, role-based access to information, data exports and the coordination of plant health activities at national and institutional levels.

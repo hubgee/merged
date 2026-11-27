@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit person — {% else %}Add New Person — {% endif %}POMS Malawi{% endblock %}
+
+{% block page_header %}
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+        <h2 class="text-xl font-bold text-gray-900">Administrative information</h2>
+        <p class="text-sm text-gray-500">People — {% if is_edit %}edit person{% else %}add new person{% endif %}</p>
+    </div>
+    <a href="{% url 'people_list' %}"
+       class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-gray-900 transition">
+        <span>&larr; Back to People</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl space-y-6">
+    {% for message in messages %}
+    <div class="px-4 py-3 rounded-lg text-sm font-medium border
+                {% if message.tags and 'error' in message.tags %}bg-red-50 border-red-200 text-red-800
+                {% elif message.tags and 'info' in message.tags %}bg-blue-50 border-blue-200 text-blue-800
+                {% else %}bg-green-50 border-green-200 text-green-800{% endif %}">
+        {{ message }}
+    </div>
+    {% endfor %}
+
+    <!-- Step 1: name check against the database -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 sm:p-8">
+        <div class="mb-6 pb-3 border-b border-gray-100">
+            <h3 class="text-base font-bold text-gray-900">Identity &amp; Duplicate Check</h3>
+            <p class="text-xs text-gray-500 mt-0.5">
+                Verify whether a record already exists for this person before creating a new entry.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div>
+                <label for="check-country" class="block text-sm font-semibold text-gray-800 mb-1.5">
+                    Country <span class="text-red-600">*</span>
+                </label>
+                <select id="check-country"
+                        class="w-full rounded-lg border border-gray-300 bg-gray-50 focus:bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-pomsGreen focus:outline-none transition">
+                    <option value="">-- select a country --</option>
+                    {% for c in countries %}
+                    <option value="{{ c.code }}" {% if c.code == selected_country_code %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="check-family" class="block text-sm font-semibold text-gray-800 mb-1.5">
+                    Family name(s) <span class="text-red-600">*</span>
+                </label>
+                <input id="check-family" type="text" placeholder="e.g. Banda"
+                       value="{{ form.family_names.value|default:'' }}"
+                       class="w-full rounded-lg border border-gray-300 bg-gray-50 focus:bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-pomsGreen focus:outline-none transition">
+            </div>
+
+            <div>
+                <label for="check-given" class="block text-sm font-semibold text-gray-800 mb-1.5">
+                    Given name(s) <span class="text-red-600">*</span>
+                </label>
+                <input id="check-given" type="text" placeholder="e.g. John"
+                       value="{{ form.given_names.value|default:'' }}"
+                       class="w-full rounded-lg border border-gray-300 bg-gray-50 focus:bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-pomsGreen focus:outline-none transition">
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-gray-100 mt-5">
+            <button type="button" id="check-names-btn"
+                    class="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#c84b00] hover:bg-[#a83f00] text-white text-sm font-semibold transition shadow-xs cursor-pointer">
+                Check Names
+            </button>
+        </div>
+
+        <div id="check-names-result" class="mt-4"></div>
+    </div>
+
+    <!-- Step 2: the actual person form -->
+    <form method="post"
+          action="{% if is_edit %}{% url 'person_update' person.id %}{% else %}{% url 'person_add' %}{% endif %}"
+          class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 sm:p-8 space-y-7 text-sm">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div>
+                <label for="id_country" class="block text-sm font-semibold text-gray-800 mb-1.5">
+                    Country <span class="text-red-600">*</span>
+                </label>
+                <select name="country" id="id_country"
+                        class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-pomsGreen focus:outline-none">
+                    <option value="">-- select a country --</option>
+                    {% for c in form_countries %}
+                    <option value="{{ c.pk }}" data-code="{{ c.code }}"
+                            {% if form.country.value|stringformat:"s" == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+                {{ form.country.errors }}
+            </div>
+
+            <div>
+                <label for="id_family_names" class="block text-sm font-semibold text-gray-800 mb-1.5">
+                    Family name(s) <span class="text-red-600">*</span>
+                </label>
+                <input type="text" name="family_names" id="id_family_names" value="{{ form.family_names.value|default:'' }}"
+                       placeholder="e.g. Banda"
+                       class="w-full rounded-lg border border-gray-300 bg-gray-50 focus:bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-pomsGreen focus:outline-none transition">
+                {{ form.family_names.errors }}
+            </div>
+
+            <div>
+                <label for="id_given_names" class="block text-sm font-semibold text-gray-800 mb-1.5">
+                    Given name(s) <span class="text-red-600">*</span>
+                </label>
+                <input type="text" name="given_names" id="id_given_names" value="{{ form.given_names.value|default:'' }}"
+                       placeholder="e.g. John"
+                       class="w-full rounded-lg border border-gray-300 bg-gray-50 focus:bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-pomsGreen focus:outline-none transition">
+                {{ form.given_names.errors }}
+            </div>
+        </div>
+
+        <div class="pt-5 border-t border-gray-100">
+            <label class="block text-sm font-semibold text-gray-800 mb-2">Gender</label>
+            <div class="flex flex-wrap gap-5 text-sm text-gray-700">
+                {% for radio in form.gender %}
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                    {{ radio.tag }} <span>{{ radio.choice_label }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            {{ form.gender.errors }}
+        </div>
+
+        <div class="pt-5 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+                <label for="id_telephone" class="block text-sm font-semibold text-gray-800 mb-1.5">Telephone</label>
+                {{ form.telephone }}
+                {{ form.telephone.errors }}
+            </div>
+            <div>
+                <label for="id_alternative_telephone" class="block text-sm font-semibold text-gray-800 mb-1.5">Alternative telephone</label>
+                {{ form.alternative_telephone }}
+                {{ form.alternative_telephone.errors }}
+            </div>
+            <div>
+                <label for="id_email" class="block text-sm font-semibold text-gray-800 mb-1.5">Email</label>
+                {{ form.email }}
+                {{ form.email.errors }}
+            </div>
+        </div>
+
+        <div class="pt-5 border-t border-gray-100">
+            <label for="id_organization" class="block text-sm font-semibold text-gray-800 mb-1.5">Organization</label>
+            {{ form.organization }}
+            {{ form.organization.errors }}
+        </div>
+
+        <div class="pt-5 border-t border-gray-100 space-y-3">
+            <h4 class="text-sm font-semibold text-gray-800">Address of workplace — Optional</h4>
+            <div class="space-y-3 max-w-xl">
+                <div>
+                    <label for="id_workplace_division_1" class="block text-xs font-medium text-gray-600 mb-1">Administrative division 1</label>
+                    {{ form.workplace_division_1 }}
+                    {{ form.workplace_division_1.errors }}
+                </div>
+                <div>
+                    <label for="id_workplace_division_2" class="block text-xs font-medium text-gray-600 mb-1">Administrative division 2</label>
+                    {{ form.workplace_division_2 }}
+                    {{ form.workplace_division_2.errors }}
+                </div>
+                <div>
+                    <label for="id_workplace_division_3" class="block text-xs font-medium text-gray-600 mb-1">Administrative division 3</label>
+                    {{ form.workplace_division_3 }}
+                    {{ form.workplace_division_3.errors }}
+                </div>
+                <div>
+                    <label for="id_workplace_locality" class="block text-xs font-medium text-gray-600 mb-1">Locality / town</label>
+                    {{ form.workplace_locality }}
+                    {{ form.workplace_locality.errors }}
+                </div>
+            </div>
+        </div>
+
+        <div class="pt-5 border-t border-gray-100 space-y-3">
+            <label class="block text-sm font-semibold text-gray-800">
+                Highest level of education qualification obtained (select one):
+            </label>
+            <div class="flex flex-wrap gap-5 text-sm text-gray-700">
+                {% for radio in form.education_level %}
+                <label class="inline-flex items-center gap-2 cursor-pointer">
+                    {{ radio.tag }} <span>{{ radio.choice_label }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            {{ form.education_level.errors }}
+        </div>
+
+        <div class="pt-5 border-t border-gray-100 space-y-3">
+            <label class="block text-sm font-semibold text-gray-800">Role in PlantwisePlus:</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 bg-gray-50/70 p-4 rounded-xl border border-gray-200/80 text-sm text-gray-700">
+                {% for checkbox in form.roles %}
+                <label class="inline-flex items-center gap-2 cursor-pointer hover:text-gray-900">
+                    {{ checkbox.tag }} <span>{{ checkbox.choice_label }}</span>
+                </label>
+                {% empty %}
+                <p class="text-xs text-gray-500">No roles are configured yet.</p>
+                {% endfor %}
+            </div>
+            {{ form.roles.errors }}
+        </div>
+
+        <div class="pt-5 border-t border-gray-100 space-y-4 max-w-xl">
+            <div>
+                <label for="id_clinic" class="block text-sm font-semibold text-gray-800 mb-1.5">Primary clinic association</label>
+                {{ form.clinic }}
+                {{ form.clinic.errors }}
+            </div>
+
+            <label class="inline-flex items-center gap-2 text-sm font-medium text-gray-800 cursor-pointer">
+                {{ form.is_active }}
+                <span>Active in PlantwisePlus</span>
+            </label>
+            {{ form.is_active.errors }}
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-5 border-t border-gray-200">
+            <a href="{% url 'people_list' %}"
+               class="px-4 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-sm font-semibold transition">
+                Cancel
+            </a>
+            <button type="submit"
+                    class="px-6 py-2 rounded-lg bg-[#c84b00] hover:bg-[#a83f00] text-white text-sm font-semibold transition shadow-xs cursor-pointer">
+                Save person
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    const checkBtn = document.getElementById("check-names-btn");
+    const checkGiven = document.getElementById("check-given");
+    const checkFamily = document.getElementById("check-family");
+    const checkCountry = document.getElementById("check-country");
+    const result = document.getElementById("check-names-result");
+    const formCountry = document.getElementById("id_country");
+    const formGiven = document.getElementById("id_given_names");
+    const formFamily = document.getElementById("id_family_names");
+    const checkUrl = "{% url 'person_check_names' %}";
+    const excludePk = "{% if is_edit %}{{ person.id }}{% endif %}";
+
+    function escapeHtml(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+        });
+    }
+
+    function syncForm() {
+        formGiven.value = checkGiven.value.trim();
+        formFamily.value = checkFamily.value.trim();
+        const countryCode = checkCountry.value;
+        const option = Array.from(formCountry.options).find(function (o) {
+            return o.dataset.code === countryCode;
+        });
+        if (option) {
+            formCountry.value = option.value;
+        }
+    }
+
+    checkGiven.addEventListener("input", syncForm);
+    checkFamily.addEventListener("input", syncForm);
+    checkCountry.addEventListener("change", syncForm);
+    syncForm();
+
+    checkBtn.addEventListener("click", function () {
+        const given = checkGiven.value.trim();
+        const family = checkFamily.value.trim();
+        if (!given && !family) {
+            result.innerHTML = '<div class="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium">Enter a given name or family name to check.</div>';
+            return;
+        }
+        const params = new URLSearchParams();
+        if (given) params.set("given", given);
+        if (family) params.set("family", family);
+        if (checkCountry.value) params.set("country", checkCountry.value);
+        if (excludePk) params.set("exclude", excludePk);
+
+        fetch(checkUrl + "?" + params.toString(), { headers: { "Accept": "application/json" } })
+            .then(function (response) { return response.json(); })
+            .then(function (data) {
+                if (data.count > 0) {
+                    const rows = data.matches.map(function (item) {
+                        return '<tr class="hover:bg-gray-50 transition">' +
+                            '<td class="px-4 py-3 font-medium text-gray-900">' + escapeHtml(item.given_names) + '</td>' +
+                            '<td class="px-4 py-3 font-medium text-gray-900">' + escapeHtml(item.family_names) + '</td>' +
+                            '<td class="px-4 py-3 text-gray-600">' + escapeHtml(item.organization || "—") + '</td>' +
+                            '<td class="px-4 py-3 text-gray-600">' + escapeHtml(item.roles || "—") + '</td>' +
+                            '<td class="px-4 py-3 text-right"><a class="text-pomsGreen hover:underline font-semibold text-xs sm:text-sm" href="' + escapeHtml(item.detail_url) + '">Open</a></td>' +
+                            '</tr>';
+                    }).join("");
+                    result.innerHTML =
+                        '<div class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-xs sm:text-sm text-amber-950 space-y-2">' +
+                        '<p class="font-bold">There are people with similar names already recorded.</p>' +
+                        '<p>There should only be one record per person. Select <strong>Open</strong> to edit an existing record, or continue below to create a new one.</p>' +
+                        '<div class="overflow-x-auto"><table class="min-w-full divide-y divide-gray-200 text-sm text-left bg-white rounded">' +
+                        '<thead class="bg-gray-50 text-xs uppercase text-gray-600"><tr>' +
+                        '<th class="px-4 py-2 font-semibold">Given name</th>' +
+                        '<th class="px-4 py-2 font-semibold">Family name</th>' +
+                        '<th class="px-4 py-2 font-semibold">Organization</th>' +
+                        '<th class="px-4 py-2 font-semibold">Role(s)</th>' +
+                        '<th class="px-4 py-2 font-semibold text-right">Action</th>' +
+                        '</tr></thead><tbody class="divide-y divide-gray-100 text-gray-700">' + rows + '</tbody></table></div>' +
+                        '</div>';
+                } else {
+                    result.innerHTML =
+                        '<div class="p-4 rounded-lg bg-green-50 border border-green-200 text-xs sm:text-sm text-green-800 font-medium">' +
+                        'No people with similar names found. Complete the details below to create a new record.' +
+                        '</div>';
+                }
+                syncForm();
+            })
+            .catch(function () {
+                result.innerHTML = '<div class="p-3.5 rounded-lg bg-yellow-50 border border-yellow-200 text-xs text-yellow-800 font-medium">Name check unavailable. You can still save the form.</div>';
+            });
+    });
+})();
+</script>
+{% endblock %}

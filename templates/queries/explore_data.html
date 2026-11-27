@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}POMS - Explore Data{% endblock %}
+
+{% block page_header %}
+<div>
+    <h2 class="text-xl font-bold text-gray-900">Clinic data</h2>
+    <p class="text-sm text-gray-500">Explore data</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    <!-- Tab Header -->
+    <div class="border-b border-gray-200 px-6 pt-4">
+        <div class="inline-flex items-center gap-2 pb-3 border-b-2 border-gray-900 text-base font-semibold text-gray-900">
+            <span class="text-xs">&#9660;</span>
+            <span>Report by country</span>
+        </div>
+    </div>
+
+    <div class="p-6">
+        <!-- Report Filter Bar -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end pb-6 border-b border-gray-100">
+            <div class="md:col-span-3">
+                <label for="ReportSelectedCountry" class="block text-sm font-medium text-gray-700 mb-1">
+                    Select a country
+                </label>
+                <select id="ReportSelectedCountry" name="ReportSelectedCountry"
+                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 shadow-xs focus:border-pomsGreen focus:outline-none">
+                    {% for c in countries %}
+                    <option value="{{ c.code }}" {% if c.code == selected_country_code %}selected{% endif %}>
+                        {{ c.name }}
+                    </option>
+                    {% empty %}
+                    <option value="MW" selected>Malawi</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="md:col-span-9 flex flex-wrap items-center gap-3">
+                <button type="button" id="ShowReportCountry"
+                        class="px-5 py-2 rounded-lg bg-[#c84b00] hover:bg-[#a83f00] text-white text-sm font-semibold transition shadow-xs cursor-pointer">
+                    Load Report
+                </button>
+                <button type="button" id="PrintReportCountry" onclick="printCountryReport()" disabled
+                        class="px-5 py-2 rounded-lg bg-gray-900 hover:bg-black disabled:bg-gray-400 disabled:cursor-not-allowed text-white text-sm font-semibold transition shadow-xs">
+                    Print Report
+                </button>
+            </div>
+        </div>
+
+        <!-- Dynamic Report Output -->
+        <div id="powerbihtml_Country" class="mt-6"></div>
+    </div>
+</div>
+
+{{ stats|json_script:"explore-initial-stats-data" }}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    const loadBtn = document.getElementById("ShowReportCountry");
+    const printBtn = document.getElementById("PrintReportCountry");
+    const countrySelect = document.getElementById("ReportSelectedCountry");
+    const outputContainer = document.getElementById("powerbihtml_Country");
+    const initialStats = JSON.parse(
+        document.getElementById("explore-initial-stats-data").textContent
+    );
+    const reportUrl = "{% url 'explore_data_report' %}";
+
+    function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, function (ch) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[ch];
+        });
+    }
+
+    function display(value) {
+        return escapeHtml(value ?? 0);
+    }
+
+    loadBtn.addEventListener("click", function () {
+        const countryCode = countrySelect.value;
+        const countryLabel = countrySelect.options[countrySelect.selectedIndex].text.trim();
+
+        printBtn.setAttribute("disabled", "disabled");
+        outputContainer.innerHTML = `
+            <div class="rounded-lg border border-gray-200 bg-gray-50 p-6 text-center">
+                <p class="font-semibold text-gray-900">Please Wait. This can take a few minutes</p>
+                <p class="text-xs text-gray-500 mt-1">
+                    Loading country report for ${escapeHtml(countryLabel)} (${escapeHtml(countryCode)})...
+                </p>
+            </div>
+        `;
+
+        fetch(reportUrl + "?country=" + encodeURIComponent(countryCode), {
+            headers: { "Accept": "application/json" }
+        })
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error("Report request failed");
+                }
+                return response.json();
+            })
+            .then(function (report) {
+                outputContainer.innerHTML = renderCountryReport(report);
+                printBtn.removeAttribute("disabled");
+            })
+            .catch(function () {
+                outputContainer.innerHTML = `
+                    <div class="rounded-lg border border-yellow-200 bg-yellow-50 p-4 mb-4 text-sm text-yellow-800">
+                        Live report data could not be loaded. Showing the initial summary for
+                        ${escapeHtml(countryLabel)} instead.
+                    </div>
+                ` + renderCountryReport({
+                    country: { code: countryCode, name: countryLabel },
+                    ...initialStats,
+                    top_crops: [],
+                    top_diagnoses: []
+                });
+                printBtn.removeAttribute("disabled");
+            });
+    });
+
+    window.printCountryReport = function () {
+        const container = document.getElementById("reportContainerCountry");
+        if (!container) return;
+        window.print();
+    };
+
+    function renderCountryReport(report) {
+        const crops = report.top_crops || [];
+        const diagnoses = report.top_diagnoses || [];
+        const maxCropCount = Math.max(1, ...crops.map(function (item) { return item.count; }));
+        const cropRows = crops.length
+            ? crops.map(function (item) {
+                const width = Math.round((item.count / maxCropCount) * 100);
+                return `
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-gray-700 font-medium">${escapeHtml(item.label)}</span>
+                            <span class="text-gray-600">${display(item.count)}</span>
+                        </div>
+                        <div class="h-3 w-full bg-gray-100 rounded overflow-hidden">
+                            <div class="h-full bg-[#005a32]" style="width: ${width}%;"></div>
+                        </div>
+                    </div>
+                `;
+            }).join("")
+            : '<p class="text-xs text-gray-500">No crop records yet.</p>';
+
+        const diagnosisRows = diagnoses.length
+            ? diagnoses.map(function (item) {
+                return `
+                    <tr>
+                        <td class="px-3 py-2">${escapeHtml(item.label)}</td>
+                        <td class="px-3 py-2">${escapeHtml(item.crop)}</td>
+                        <td class="px-3 py-2">${display(item.count)}</td>
+                    </tr>
+                `;
+            }).join("")
+            : '<tr><td colspan="3" class="px-3 py-2 text-gray-500">No diagnosis records yet.</td></tr>';
+
+        return `
+            <div id="reportContainerCountry" class="rounded-xl border border-gray-200 bg-white overflow-hidden">
+                <div class="bg-[#005a32] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h4 class="text-base font-semibold">
+                            PlantwisePlus Report by Country — ${escapeHtml(report.country.name)}
+                        </h4>
+                        <p class="text-xs text-green-100 mt-0.5">
+                            Plant Clinic Queries, ADDs &amp; Crop Health Summary
+                        </p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded bg-white/15 text-xs font-medium">POMS Analytics</span>
+                </div>
+
+                <div class="p-5 space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="rounded-lg border border-gray-200 border-l-4 border-l-[#005a32] bg-gray-50 p-4">
+                            <div class="text-xs font-medium uppercase text-gray-500">Total Queries</div>
+                            <div class="text-2xl font-bold text-gray-900 mt-1">${display(report.total_queries)}</div>
+                            <div class="text-xs text-green-700 mt-1">
+                                ${display(report.active_clinics)} active of ${display(report.clinics)} clinics
+                            </div>
+                        </div>
+
+                        <div class="rounded-lg border border-gray-200 border-l-4 border-l-[#c84b00] bg-gray-50 p-4">
+                            <div class="text-xs font-medium uppercase text-gray-500">Plant Doctors</div>
+                            <div class="text-2xl font-bold text-gray-900 mt-1">${display(report.plant_doctors)}</div>
+                            <div class="text-xs text-gray-500 mt-1">
+                                ${display(report.registered_personnel)} registered personnel
+                            </div>
+                        </div>
+
+                        <div class="rounded-lg border border-gray-200 border-l-4 border-l-[#005a32] bg-gray-50 p-4">
+                            <div class="text-xs font-medium uppercase text-gray-500">Women Farmers</div>
+                            <div class="text-2xl font-bold text-gray-900 mt-1">${display(report.female_farmer_share)}%</div>
+                            <div class="text-xs text-green-700 mt-1">Recorded client visits</div>
+                        </div>
+
+                        <div class="rounded-lg border border-gray-200 border-l-4 border-l-[#c84b00] bg-gray-50 p-4">
+                            <div class="text-xs font-medium uppercase text-gray-500">Crops Covered</div>
+                            <div class="text-2xl font-bold text-gray-900 mt-1">${display(report.crops_diagnosed)}</div>
+                            <div class="text-xs text-gray-500 mt-1">Country dataset</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="rounded-lg border border-gray-200 p-4">
+                            <h5 class="text-sm font-bold text-gray-900 pb-2 mb-3 border-b border-gray-100">
+                                Leading Crops by Query Volume
+                            </h5>
+                            <div class="space-y-3 text-xs">${cropRows}</div>
+                        </div>
+
+                        <div class="rounded-lg border border-gray-200 p-4">
+                            <h5 class="text-sm font-bold text-gray-900 pb-2 mb-3 border-b border-gray-100">
+                                Diagnosis Split
+                            </h5>
+                            <div class="space-y-3 text-xs">
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-700 font-medium">Single diagnosis</span>
+                                        <span class="text-gray-600">${display(report.single_diagnosis)}</span>
+                                    </div>
+                                    <div class="h-3 w-full bg-gray-100 rounded overflow-hidden">
+                                        <div class="h-full bg-[#c84b00]" style="width: 100%;"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-gray-700 font-medium">Mixed diagnosis</span>
+                                        <span class="text-gray-600">${display(report.mixed_diagnosis)}</span>
+                                    </div>
+                                    <div class="h-3 w-full bg-gray-100 rounded overflow-hidden">
+                                        <div class="h-full bg-[#c84b00]" style="width: 100%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-lg border border-gray-200 p-4">
+                        <h5 class="text-sm font-bold text-gray-900 pb-2 mb-3 border-b border-gray-100">
+                            Commonly Recorded Pests &amp; Diseases
+                        </h5>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200 text-sm text-left">
+                                <thead class="bg-gray-50 text-xs uppercase text-gray-600">
+                                    <tr>
+                                        <th class="px-3 py-2 font-semibold">Pest / Disease</th>
+                                        <th class="px-3 py-2 font-semibold">Crop</th>
+                                        <th class="px-3 py-2 font-semibold">Queries</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100 text-gray-700">
+                                    ${diagnosisRows}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+})();
+</script>
+{% endblock %}

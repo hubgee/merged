@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit clinic — {% else %}Add New Clinic — {% endif %}POMS Malawi{% endblock %}
+
+{% block page_header %}
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+        <h2 class="text-xl font-bold text-gray-900">Administrative information</h2>
+        <p class="text-sm text-gray-500">Clinics — {% if is_edit %}edit clinic{% else %}add new clinic{% endif %}</p>
+    </div>
+    <a href="{% url 'clinics_list' %}"
+       class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-gray-900 transition">
+        <span>&larr; Back to Clinics</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl space-y-6">
+    {% for message in messages %}
+    <div class="px-4 py-3 rounded-lg text-sm font-medium border
+                {% if message.tags and 'error' in message.tags %}bg-red-50 border-red-200 text-red-800
+                {% else %}bg-green-50 border-green-200 text-green-800{% endif %}">
+        {{ message }}
+    </div>
+    {% endfor %}
+
+    <!-- Step 1: clinic code check against the database -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 sm:p-8">
+        <div class="mb-6 pb-3 border-b border-gray-100">
+            <h3 class="text-base font-bold text-gray-900">Clinic Code Check</h3>
+            <p class="text-xs text-gray-500 mt-0.5">
+                Verify whether a clinic code is already registered before saving clinic details.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+                <label for="check-country" class="block text-sm font-semibold text-gray-800 mb-1.5">
+                    Country <span class="text-red-600">*</span>
+                </label>
+                <select id="check-country"
+                        class="w-full rounded-lg border border-gray-300 bg-gray-50 focus:bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-pomsGreen focus:outline-none transition">
+                    <option value="">-- select a country --</option>
+                    {% for c in countries %}
+                    <option value="{{ c.code }}" {% if c.code == selected_country_code %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="check-code" class="block text-sm font-semibold text-gray-800 mb-1.5">
+                    Clinic code <span class="text-red-600">*</span>
+                </label>
+                <input id="check-code" type="text" placeholder="e.g. MWBKDZ"
+                       value="{{ form.code.value|default:'' }}"
+                       class="w-full rounded-lg border border-gray-300 bg-gray-50 focus:bg-white px-3.5 py-2.5 text-sm font-mono uppercase text-gray-900 focus:border-pomsGreen focus:outline-none transition">
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-gray-100 mt-5">
+            <button type="button" id="check-code-btn"
+                    class="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#c84b00] hover:bg-[#a83f00] text-white text-sm font-semibold transition shadow-xs cursor-pointer">
+                Check clinic code
+            </button>
+        </div>
+
+        <div id="check-code-result" class="mt-4"></div>
+    </div>
+
+    <!-- Step 2: the actual clinic form -->
+    <form method="post"
+          action="{% if is_edit %}{% url 'clinic_update' clinic.id %}{% else %}{% url 'clinic_add' %}{% endif %}"
+          class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 sm:p-8 space-y-6 text-sm">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+                <label for="id_country" class="block text-sm font-semibold text-gray-800 mb-1.5">
+                    Country <span class="text-red-600">*</span>
+                </label>
+                <select name="country" id="id_country"
+                        class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-pomsGreen focus:outline-none">
+                    <option value="">-- select a country --</option>
+                    {% for c in form_countries %}
+                    <option value="{{ c.pk }}" data-code="{{ c.code }}"
+                            {% if form.country.value|stringformat:"s" == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+                {{ form.country.errors }}
+            </div>
+
+            <div>
+                <label for="id_code" class="block text-sm font-semibold text-gray-800 mb-1.5">
+                    Clinic code <span class="text-red-600">*</span>
+                </label>
+                <input type="text" name="code" id="id_code" value="{{ form.code.value|default:'' }}"
+                       placeholder="e.g. MWBKDZ"
+                       class="w-full rounded-lg border border-gray-300 bg-gray-50 focus:bg-white px-3.5 py-2.5 text-sm font-mono uppercase text-gray-900 focus:border-pomsGreen focus:outline-none transition">
+                {{ form.code.errors }}
+            </div>
+        </div>
+
+        <div>
+            <label for="id_name" class="block text-sm font-semibold text-gray-800 mb-1.5">
+                Plant clinic name <span class="text-red-600">*</span>
+            </label>
+            <input type="text" name="name" id="id_name" value="{{ form.name.value|default:'' }}"
+                   placeholder="Enter plant clinic name"
+                   class="w-full max-w-xl rounded-lg border border-gray-300 bg-gray-50 focus:bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-pomsGreen focus:outline-none transition">
+            {{ form.name.errors }}
+        </div>
+
+        <div class="pt-5 border-t border-gray-100 space-y-3">
+            <h4 class="text-sm font-semibold text-gray-800">Address of workplace — Optional</h4>
+            <div class="space-y-3 max-w-xl">
+                <div>
+                    <label for="id_division_1" class="block text-xs font-medium text-gray-600 mb-1">Administrative division 1</label>
+                    <select name="division_1" id="id_division_1"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-pomsGreen focus:outline-none">
+                        <option value="">-- select an administrative division 1 --</option>
+                        {% for div in divisions %}
+                        {% if div.level == 1 %}
+                        <option value="{{ div.pk }}" data-country="{{ div.country_code }}"
+                                {% if form.division_1.value|stringformat:"s" == div.pk|stringformat:"s" %}selected{% endif %}>{{ div.name }}</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                    {{ form.division_1.errors }}
+                </div>
+
+                <div>
+                    <label for="id_division_2" class="block text-xs font-medium text-gray-600 mb-1">Administrative division 2</label>
+                    <select name="division_2" id="id_division_2"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-pomsGreen focus:outline-none">
+                        <option value="">-- select an administrative division 2 --</option>
+                        {% for div in divisions %}
+                        {% if div.level == 2 %}
+                        <option value="{{ div.pk }}" data-country="{{ div.country_code }}"
+                                {% if form.division_2.value|stringformat:"s" == div.pk|stringformat:"s" %}selected{% endif %}>{{ div.name }}</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                    {{ form.division_2.errors }}
+                </div>
+
+                <div>
+                    <label for="id_division_3" class="block text-xs font-medium text-gray-600 mb-1">Administrative division 3</label>
+                    <select name="division_3" id="id_division_3"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-pomsGreen focus:outline-none">
+                        <option value="">-- select an administrative division 3 --</option>
+                        {% for div in divisions %}
+                        {% if div.level == 3 %}
+                        <option value="{{ div.pk }}" data-country="{{ div.country_code }}"
+                                {% if form.division_3.value|stringformat:"s" == div.pk|stringformat:"s" %}selected{% endif %}>{{ div.name }}</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                    {{ form.division_3.errors }}
+                </div>
+
+                <div>
+                    <label for="id_nearest_town" class="block text-xs font-medium text-gray-600 mb-1">Nearest main town</label>
+                    <select name="nearest_town" id="id_nearest_town"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-pomsGreen focus:outline-none">
+                        <option value="">-- select nearest main town --</option>
+                        {% for town in localities %}
+                        <option value="{{ town.pk }}" data-country="{{ town.country_code }}"
+                                {% if form.nearest_town.value|stringformat:"s" == town.pk|stringformat:"s" %}selected{% endif %}>{{ town.name }}</option>
+                        {% endfor %}
+                    </select>
+                    {{ form.nearest_town.errors }}
+                </div>
+
+                <div>
+                    <label for="id_workplace_address" class="block text-xs font-medium text-gray-600 mb-1">Village/town or address</label>
+                    <textarea name="workplace_address" id="id_workplace_address" rows="3"
+                              placeholder="Village/town (if different from plant clinic name)"
+                              class="w-full rounded-lg border border-gray-300 bg-gray-50 focus:bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-pomsGreen focus:outline-none transition">{{ form.workplace_address.value|default:'' }}</textarea>
+                    {{ form.workplace_address.errors }}
+                </div>
+            </div>
+        </div>
+
+        <div class="pt-5 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl">
+            <div>
+                <label class="block text-sm font-semibold text-gray-800 mb-1.5">GPS</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        {{ form.latitude }}
+                        {{ form.latitude.errors }}
+                    </div>
+                    <div>
+                        {{ form.longitude }}
+                        {{ form.longitude.errors }}
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label for="id_intended_frequency" class="block text-sm font-semibold text-gray-800 mb-1.5">Intended frequency</label>
+                {{ form.intended_frequency }}
+                {{ form.intended_frequency.errors }}
+            </div>
+        </div>
+
+        <div class="pt-5 border-t border-gray-100 space-y-4 max-w-xl">
+            <div>
+                <label for="id_operating_days" class="block text-sm font-semibold text-gray-800 mb-1.5">Operating days</label>
+                {{ form.operating_days }}
+                {{ form.operating_days.errors }}
+            </div>
+
+            <label class="inline-flex items-center gap-2 text-sm font-medium text-gray-800 cursor-pointer">
+                {{ form.is_active }}
+                <span>Clinic is active</span>
+            </label>
+            {{ form.is_active.errors }}
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-5 border-t border-gray-200">
+            <a href="{% url 'clinics_list' %}"
+               class="px-4 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-sm font-semibold transition">
+                Cancel
+            </a>
+            <button type="submit"
+                    class="px-6 py-2 rounded-lg bg-[#c84b00] hover:bg-[#a83f00] text-white text-sm font-semibold transition shadow-xs cursor-pointer">
+                Save clinic
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    const checkBtn = document.getElementById("check-code-btn");
+    const checkCode = document.getElementById("check-code");
+    const checkCountry = document.getElementById("check-country");
+    const result = document.getElementById("check-code-result");
+    const formCountry = document.getElementById("id_country");
+    const formCode = document.getElementById("id_code");
+    const checkUrl = "{% url 'clinic_check_code' %}";
+    const excludePk = "{% if is_edit %}{{ clinic.id }}{% endif %}";
+
+    function escapeHtml(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+        });
+    }
+
+    function syncForm() {
+        formCode.value = checkCode.value.trim().toUpperCase();
+        const countryCode = checkCountry.value;
+        const option = Array.from(formCountry.options).find(function (o) {
+            return o.dataset.code === countryCode;
+        });
+        if (option) {
+            formCountry.value = option.value;
+        }
+        filterLocationOptions();
+    }
+
+    function filterLocationOptions() {
+        const countryCode = checkCountry.value;
+        ["id_division_1", "id_division_2", "id_division_3", "id_nearest_town"].forEach(function (id) {
+            const select = document.getElementById(id);
+            if (!select) return;
+            Array.from(select.options).forEach(function (option) {
+                option.hidden = Boolean(option.dataset.country) && option.dataset.country !== countryCode;
+            });
+        });
+    }
+
+    checkCode.addEventListener("input", syncForm);
+    checkCountry.addEventListener("change", syncForm);
+    syncForm();
+
+    checkBtn.addEventListener("click", function () {
+        const code = checkCode.value.trim().toUpperCase();
+        if (!code) {
+            result.innerHTML = '<div class="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium">Enter a clinic code to check.</div>';
+            return;
+        }
+        let url = checkUrl + "?code=" + encodeURIComponent(code);
+        if (excludePk) {
+            url += "&exclude=" + encodeURIComponent(excludePk);
+        }
+        fetch(url, { headers: { "Accept": "application/json" } })
+            .then(function (response) { return response.json(); })
+            .then(function (data) {
+                if (data.exists && data.clinic) {
+                    result.innerHTML =
+                        '<div class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-xs sm:text-sm text-amber-950 space-y-1">' +
+                        '<p class="font-bold">A clinic record with this clinic code already exists.</p>' +
+                        '<p>There should only be one record per clinic code. Select <strong>more details</strong> to edit the existing record, or change the code above.</p>' +
+                        '<p><a class="font-semibold underline" href="/clinics/' + encodeURIComponent(data.clinic.id) + '/">more details</a></p>' +
+                        '</div>';
+                } else {
+                    result.innerHTML =
+                        '<div class="p-3.5 rounded-lg bg-green-50 border border-green-200 text-xs sm:text-sm text-green-800 font-medium">' +
+                        'No clinic record exists for code <span class="font-mono font-bold">' + escapeHtml(data.code) + '</span>. Complete the details below to save a new clinic record.' +
+                        '</div>';
+                }
+                syncForm();
+            })
+            .catch(function () {
+                result.innerHTML = '<div class="p-3.5 rounded-lg bg-yellow-50 border border-yellow-200 text-xs text-yellow-800 font-medium">Duplicate check unavailable. The form will validate the code when you save.</div>';
+            });
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in — POMS Malawi</title>
+    <link href="{% static 'css/output.css' %}" rel="stylesheet">
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-md mx-auto">
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 sm:p-8">
+            <h2 class="text-lg font-bold text-gray-900 mb-1">Welcome back</h2>
+            <p class="text-sm text-gray-500 mb-6">Sign in to the PlantwisePlus Online Management System</p>
+
+            {% if form.non_field_errors %}
+            <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'login' %}" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <div>
+                    <label for="id_username" class="block text-xs font-semibold uppercase text-gray-600 mb-1">Username</label>
+                    <input id="id_username" name="username" type="text" autofocus autocapitalize="none" autocomplete="username" required
+                           value="{{ form.username.value|default:'' }}"
+                           class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-pomsGreen focus:outline-none">
+                    {% for error in form.username.errors %}
+                    <p class="mt-1 text-xs text-red-700">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div>
+                    <label for="id_password" class="block text-xs font-semibold uppercase text-gray-600 mb-1">Password</label>
+                    <input id="id_password" name="password" type="password" autocomplete="current-password" required
+                           class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-pomsGreen focus:outline-none">
+                    {% for error in form.password.errors %}
+                    <p class="mt-1 text-xs text-red-700">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <button type="submit"
+                        class="w-full py-2.5 px-4 bg-gray-900 hover:bg-black text-white text-sm font-semibold rounded-lg transition shadow-sm cursor-pointer">
+                    Sign in
+                </button>
+            </form>
+
+            <p class="mt-6 text-xs text-gray-500">
+                Accounts are managed by your national POMS administrator.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

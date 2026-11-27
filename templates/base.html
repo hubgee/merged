@@ -1,0 +1,207 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}POMS — Malawi{% endblock %}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌱%3C/text%3E%3C/svg%3E">
+
+    <!-- Compiled Tailwind CSS -->
+    <link href="{% static 'css/output.css' %}" rel="stylesheet">
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+
+    <!-- Leaflet.js (for Clinics Map) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Chart.js (for Advanced Analysis) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Flatpickr (date selection) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen" x-data="{ mobileMenuOpen: false }">
+
+    <!-- Top Navigation Bar -->
+    <nav class="bg-gray-900 text-white shadow relative z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-12 items-center">
+                <div class="flex items-center space-x-1">
+                    <a href="{% url 'dashboard' %}" class="font-bold tracking-wider text-base px-3 py-2 text-white hover:text-green-400">
+                      <h1 class="text-2xl font-bold tracking-tight">POMS</h1>
+                    </a>
+
+                    <!-- Desktop Menu -->
+                    <div class="hidden md:flex items-center text-sm">
+                        <!-- Data management dropdown -->
+                        <div class="relative border-l border-gray-700" x-data="{ open: false }" @click.outside="open = false">
+                            <button @click="open = !open" class="px-4 py-3 hover:bg-gray-800 flex items-center gap-1.5">
+                                <span>Data management</span>
+                                <span class="text-xs">▼</span>
+                            </button>
+                            <div x-show="open" x-transition class="absolute left-0 mt-0 w-48 bg-white text-gray-800 rounded-b shadow-lg border border-gray-200 py-1 z-50">
+                                <a href="{% url 'get_data_tools' %}" class="block px-4 py-2 text-sm hover:bg-gray-100">Get data tools</a>
+                            </div>
+                        </div>
+
+                        <!-- Clinic data dropdown -->
+                        <div class="relative border-l border-gray-700" x-data="{ open: false }" @click.outside="open = false">
+                            <button @click="open = !open" class="px-4 py-3 hover:bg-gray-800 flex items-center gap-1.5">
+                                <span>Clinic data</span>
+                                <span class="text-xs">▼</span>
+                            </button>
+                            <div x-show="open" x-transition class="absolute left-0 mt-0 w-48 bg-white text-gray-800 rounded-b shadow-lg border border-gray-200 py-1 z-50">
+                                <a href="{% url 'explore_data' %}" class="block px-4 py-2 text-sm hover:bg-gray-100">Explore data</a>
+                                <a href="{% url 'advanced_analysis' %}" class="block px-4 py-2 text-sm hover:bg-gray-100">Advanced analysis</a>
+                            </div>
+                        </div>
+
+                        <!-- Administrative information dropdown -->
+                        <div class="relative border-l border-gray-700" x-data="{ open: false }" @click.outside="open = false">
+                            <button @click="open = !open" class="px-4 py-3 hover:bg-gray-800 flex items-center gap-1.5">
+                                <span>Administrative information</span>
+                                <span class="text-xs">▼</span>
+                            </button>
+                            <div x-show="open" x-transition class="absolute left-0 mt-0 w-48 bg-white text-gray-800 rounded-b shadow-lg border border-gray-200 py-1 z-50">
+                                <a href="{% url 'people_list' %}" class="block px-4 py-2 text-sm hover:bg-gray-100">People</a>
+                                <a href="{% url 'clinics_list' %}" class="block px-4 py-2 text-sm hover:bg-gray-100">Clinics</a>
+                            </div>
+                        </div>
+
+                        <a href="{% url 'reports' %}" class="px-4 py-3 border-l border-gray-700 hover:bg-gray-800">Reports</a>
+                        <a href="https://www.plantwise.org/poms-support/" target="_blank" class="px-4 py-3 border-l border-gray-700 hover:bg-gray-800">Help</a>
+                        {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'logout' %}" class="border-l border-gray-700">
+                            {% csrf_token %}
+                            <button type="submit" class="px-4 py-3 hover:bg-gray-800 cursor-pointer">Log out</button>
+                        </form>
+                        {% else %}
+                        <a href="{% url 'login' %}" class="px-4 py-3 border-l border-gray-700 hover:bg-gray-800">Log in</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Mobile Menu Toggle -->
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden px-3 py-1 border border-gray-600 rounded text-xs uppercase tracking-wider">
+                    Menu
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown -->
+        <div x-show="mobileMenuOpen" class="md:hidden bg-gray-800 px-4 pt-2 pb-4 space-y-2 text-sm border-t border-gray-700">
+            <div class="font-semibold text-gray-400 text-xs uppercase pt-1">Data management</div>
+            <a href="{% url 'get_data_tools' %}" class="block pl-3 py-1 hover:text-green-400">Get data tools</a>
+
+            <div class="font-semibold text-gray-400 text-xs uppercase pt-2">Clinic data</div>
+            <a href="{% url 'explore_data' %}" class="block pl-3 py-1 hover:text-green-400">Explore data</a>
+            <a href="{% url 'advanced_analysis' %}" class="block pl-3 py-1 hover:text-green-400">Advanced analysis</a>
+
+            <div class="font-semibold text-gray-400 text-xs uppercase pt-2">Administrative information</div>
+            <a href="{% url 'people_list' %}" class="block pl-3 py-1 hover:text-green-400">People</a>
+            <a href="{% url 'clinics_list' %}" class="block pl-3 py-1 hover:text-green-400">Clinics</a>
+
+            <div class="border-t border-gray-700 pt-2 flex flex-col space-y-1">
+                <a href="{% url 'reports' %}" class="py-1 hover:text-green-400">Reports</a>
+                <a href="https://www.plantwise.org/poms-support/" target="_blank" class="py-1 hover:text-green-400">Help</a>
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="py-1 text-red-400 cursor-pointer">Log out</button>
+                </form>
+                {% else %}
+                <a href="{% url 'login' %}" class="py-1 hover:text-green-400">Log in</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Banner Header -->
+    <header class="bg-pomsGreen text-white py-5 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+            
+                <p class="text-sm text-green-100">PlantwisePlus Online Management System</p>
+            </div>
+            {% if request.resolver_match.url_name != 'dashboard' %}
+            <a href="{% url 'dashboard' %}" class="inline-flex items-center text-sm text-white hover:underline">
+                <span class="mr-1">&lsaquo;</span> Back to home
+            </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Global Country & Language Bar -->
+    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center pb-4 border-b border-gray-200">
+            <div class="md:col-span-6 text-sm text-gray-600">
+                Select your options (country and language)
+            </div>
+            <div class="md:col-span-3">
+                <select id="SelectedCountry" name="SelectedCountry" class="w-full rounded border-gray-300 bg-white px-3 py-1.5 text-sm shadow-xs border focus:border-pomsGreen focus:outline-none">
+                    {% if countries %}
+                        {% for c in countries %}
+                            <option value="{{ c.cookie_value }}" {% if c.code == selected_country_code %}selected{% endif %}>{{ c.name }}</option>
+                        {% endfor %}
+                    {% else %}
+                        <option value="{{ country_cookie_value|default:'927384,MW,Malawi,501009' }}" selected>{{ selected_country_name|default:'Malawi' }}</option>
+                    {% endif %}
+                </select>
+            </div>
+            <div class="md:col-span-3">
+                <select id="SelectedLanguage" name="SelectedLanguage" class="w-full rounded border-gray-300 bg-white px-3 py-1.5 text-sm shadow-xs border focus:border-pomsGreen focus:outline-none">
+                    {% if languages %}
+                        {% for lang in languages %}
+                            <option value="{{ lang.code }}" {% if lang.code == 'en-US' %}selected{% endif %}>{{ lang.label }}</option>
+                        {% endfor %}
+                    {% else %}
+                        <option value="en-US" selected>English</option>
+                        <option value="es-ES">Español</option>
+                        <option value="fr-FR">Français</option>
+                        <option value="pt-PT">Português</option>
+                    {% endif %}
+                </select>
+            </div>
+        </div>
+
+        <!-- Page Heading Block -->
+        <div class="py-4">
+            {% block page_header %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- Main Page Content -->
+    <main class="grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-300 text-xs py-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+            <div class="flex flex-wrap gap-x-6 gap-y-2 border-b border-gray-800 pb-4">
+                <a href="https://www.plantwise.org/KnowledgeBank/contactus" target="_blank" class="hover:text-white">Contact us</a>
+                <a href="http://www.plantwise.org/wp-content/uploads/sites/4/2019/04/POMS-Terms-and-conditions.pdf" target="_blank" class="hover:text-white">Terms &amp; Conditions</a>
+                <a href="https://www.plantwise.org/plantwise-policies/" target="_blank" class="hover:text-white">PlantwisePlus Policies</a>
+                <a href="https://www.cabi.org/Uploads/Plantwise/PW%20policy%20on%20intellectual%20property%20rights.pdf" target="_blank" class="hover:text-white">IPR Policy</a>
+                <a href="https://www.cabi.org/accessibility/" target="_blank" class="hover:text-white">Accessibility</a>
+                <a href="https://www.cabi.org/cookie-information" target="_blank" class="hover:text-white">Cookies</a>
+            </div>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-gray-400">
+                <p>&copy; Copyright 2026 E Government. EGov is a government department.</p>
+                <div class="flex space-x-4">
+                    <a href="https://twitter.com/CABI_Plantwise" target="_blank" class="hover:text-white">Twitter / X</a>
+                    <a href="https://www.facebook.com/Plantwise" target="_blank" class="hover:text-white">Facebook</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

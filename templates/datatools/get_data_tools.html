@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Get Data Tools — POMS Malawi{% endblock %}
+
+{% block page_header %}
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+        <h2 class="text-xl font-bold text-gray-900">Data management</h2>
+        <p class="text-sm text-gray-500">Get data tools</p>
+    </div>
+    <a href="/"
+       class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-gray-900 transition">
+        <span>&larr; Back to home</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl space-y-6">
+    <!-- Intro & Previous Versions Notice -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-gray-100">
+            <div>
+                <h3 class="text-lg font-bold text-gray-900">Get data tools</h3>
+                <p class="text-xs sm:text-sm text-gray-600 mt-1">
+                    If you require previous versions of any of these tools, please contact us at
+                    <a href="mailto:daes-support@daes.org" class="text-pomsGreen hover:underline font-medium">
+                        daes-support@daes.org
+                    </a>.
+                </p>
+            </div>
+            <!--<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-50 text-green-800 border border-green-200 self-start sm:self-auto">
+                Malawi &bull; English
+            </span>-->
+        </div>
+    </div>
+
+    <!-- Tool 1: Desktop data collection application -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+        <div class="space-y-1.5 max-w-2xl">
+            <h4 class="text-base font-bold text-gray-900">Desktop data collection application</h4>
+            <p class="text-sm text-gray-600 leading-relaxed">
+                The desktop version of the data collection app replaces the Excel based data entry template.
+                Enter data from clinic prescription forms into the application and submit directly to the POMS.
+                If you experience any issues using the tool after following, please contact
+                <a href="mailto:daes-support@daes.org" class="text-pomsGreen hover:underline font-medium">
+                    daes-support@daes.org
+                </a>.
+            </p>
+        </div>
+        <div class="shrink-0">
+            <a href="https://clinics.plantwise.org/datatools"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gray-900 hover:bg-black text-white text-sm font-semibold transition shadow-xs">
+                <span>Visit DDCA</span>
+                <span aria-hidden="true">&#8599;</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Tool 2: Offline data analysis tool -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+        <div class="space-y-1.5 max-w-2xl">
+            <h4 class="text-base font-bold text-gray-900">Offline data analysis tool</h4>
+            <p class="text-sm text-gray-600 leading-relaxed">
+                The Excel based tool can be used for offline analysis of plant clinic data that has been downloaded from POMS.
+            </p>
+            <p class="text-xs font-medium text-gray-500">
+                Current version: <span class="font-mono text-gray-800">Clinic data analysis tool v3.xlsm</span>
+            </p>
+        </div>
+        <div class="shrink-0">
+            <a href="{% url 'download_analysis_tool' %}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-pomsGreen hover:bg-green-700 text-white text-sm font-semibold transition shadow-xs">
+                <span>&darr;</span>
+                <span>Download</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Tool 3: Offline data validation tool -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+        <div class="space-y-1.5 max-w-2xl">
+            <h4 class="text-base font-bold text-gray-900">Offline data validation tool</h4>
+            <p class="text-sm text-gray-600 leading-relaxed">
+                The Excel based tool can be used to validate plant clinic data that has been downloaded from POMS, to ensure data is of the best quality.
+            </p>
+            <p class="text-xs font-medium text-gray-500">
+                Current version: <span class="font-mono text-gray-800">Validation tool v9b.xlsm</span>
+            </p>
+        </div>
+        <div class="shrink-0">
+            <a href="{% url 'download_validation_tool' %}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-pomsGreen hover:bg-green-700 text-white text-sm font-semibold transition shadow-xs">
+                <span>&darr;</span>
+                <span>Download</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

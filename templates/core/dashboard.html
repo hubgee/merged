@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Home — POMS Malawi{% endblock %}
+
+{% block page_header %}
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <div>
+        <h2 class="text-xl font-bold text-gray-900">Home Dashboard</h2>
+        <p class="text-sm text-gray-500">Overview of PlantwisePlus Malawi clinic operations</p>
+    </div>
+    <!--<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-pomsGreen">
+        Country: Malawi (MW)
+    </span>-->
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- KPI Summary Stats -->
+<div class="grid grid-cols-5 gap-x-6 gap-y-4 mb-8">
+    <div class="min-w-0">
+        <p class="text-xs font-medium text-green-700 uppercase">Clinics established</p>
+        <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.total_clinics|default:0 }}</p>
+        <p class="text-xs text-gray-500 mt-1">Registered plant clinics</p>
+    </div>
+
+    <div class="min-w-0">
+        <p class="text-xs font-medium text-green-700 uppercase">Active clinics</p>
+        <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.active_clinics|default:0 }}</p>
+        <p class="text-xs text-gray-500 mt-1">Submitting active data</p>
+    </div>
+
+    <div class="min-w-0">
+        <p class="text-xs font-medium text-green-700 uppercase">Total clinic queries</p>
+        <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.total_queries|default:0 }}</p>
+        <p class="text-xs text-gray-500 mt-1">Recorded to date</p>
+    </div>
+
+    <div class="min-w-0">
+        <p class="text-xs font-medium text-green-700 uppercase">Single diagnosis queries</p>
+        <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.single_diagnosis|default:0 }}</p>
+        <p class="text-xs text-gray-500 mt-1">Queries with one diagnosis</p>
+    </div>
+
+    <div class="min-w-0">
+        <p class="text-xs font-medium text-green-700 uppercase">Mixed diagnosis queries</p>
+        <p class="text-2xl font-bold text-gray-900 mt-1">{{ stats.mixed_diagnosis|default:0 }}</p>
+        <p class="text-xs text-gray-500 mt-1">Queries with multiple diagnoses</p>
+    </div>
+</div>
+
+<!-- Quick Access -->
+<div class="mb-6">
+    <h3 class="text-base font-bold text-gray-900 mb-4">Quick Access</h3>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Data management dropdown -->
+        <div class="relative h-full bg-white p-4 rounded-lg border border-gray-200 shadow-xs" x-data="{ open: false }" @click.outside="open = false">
+            <button @click="open = !open" class="w-full text-left flex justify-between items-center focus:outline-none">
+                <div>
+                    <h4 class="font-semibold text-gray-900">Data management</h4>
+                    <p class="text-xs text-gray-500 mt-0.5">Access tools and resources for managing clinic data.</p>
+                </div>
+                <span class="text-pomsGreen font-bold text-sm" x-text="open ? '▲' : '▼'"></span>
+            </button>
+            <div x-show="open" x-transition class="absolute left-0 right-0 mt-2 bg-white text-gray-800 rounded-lg shadow-lg border border-gray-200 py-1 z-50">
+                <a href="{% url 'get_data_tools' %}" class="block px-3 py-2 text-sm hover:bg-gray-100">Get data tools</a>
+            </div>
+        </div>
+
+        <!-- Clinic data dropdown -->
+        <div class="relative h-full bg-white p-4 rounded-lg border border-gray-200 shadow-xs" x-data="{ open: false }" @click.outside="open = false">
+            <button @click="open = !open" class="w-full text-left flex justify-between items-center focus:outline-none">
+                <div>
+                    <h4 class="font-semibold text-gray-900">Clinic data</h4>
+                    <p class="text-xs text-gray-500 mt-0.5">Explore and analyze clinic queries, crops, and pest data.</p>
+                </div>
+                <span class="text-pomsGreen font-bold text-sm" x-text="open ? '▲' : '▼'"></span>
+            </button>
+            <div x-show="open" x-transition class="absolute left-0 right-0 mt-2 bg-white text-gray-800 rounded-lg shadow-lg border border-gray-200 py-1 z-50">
+                <a href="{% url 'explore_data' %}" class="block px-3 py-2 text-sm hover:bg-gray-100">Explore data</a>
+                <a href="{% url 'advanced_analysis' %}" class="block px-3 py-2 text-sm hover:bg-gray-100">Advanced analysis</a>
+            </div>
+        </div>
+
+        <!-- Administrative information dropdown -->
+        <div class="relative h-full bg-white p-4 rounded-lg border border-gray-200 shadow-xs" x-data="{ open: false }" @click.outside="open = false">
+            <button @click="open = !open" class="w-full text-left flex justify-between items-center focus:outline-none">
+                <div>
+                    <h4 class="font-semibold text-gray-900">Administrative information</h4>
+                    <p class="text-xs text-gray-500 mt-0.5">Manage people, roles, and clinic directory information.</p>
+                </div>
+                <span class="text-pomsGreen font-bold text-sm" x-text="open ? '▲' : '▼'"></span>
+            </button>
+            <div x-show="open" x-transition class="absolute left-0 right-0 mt-2 bg-white text-gray-800 rounded-lg shadow-lg border border-gray-200 py-1 z-50">
+                <a href="{% url 'people_list' %}" class="block px-3 py-2 text-sm hover:bg-gray-100">People</a>
+                <a href="{% url 'clinics_list' %}" class="block px-3 py-2 text-sm hover:bg-gray-100">Clinics</a>
+            </div>
+        </div>
+
+        <!-- Reports (single link, no dropdown) -->
+        <a href="{% url 'reports' %}" class="block h-full bg-white p-4 rounded-lg border border-gray-200 hover:border-pomsGreen transition shadow-xs">
+            <div class="flex justify-between items-center h-full">
+                <div>
+                    <h4 class="font-semibold text-gray-900">Reports</h4>
+                    <p class="text-xs text-gray-500 mt-0.5">View and generate reports on clinic operations and data.</p>
+                </div>
+                <span class="text-pomsGreen font-bold">&rarr;</span>
+            </div>
+        </a>
+    </div>
+</div>
+
+{{ clinic_markers|json_script:"clinic-markers-data" }}
+
+<!-- Clinics Interactive Map -->
+<div class="bg-white p-4 rounded-lg border border-gray-200 shadow-xs">
+    <div class="flex justify-between items-center mb-3">
+        <h3 class="text-base font-bold text-gray-900">Plant Clinics Map — {{ selected_country_name|default:'Malawi' }}</h3>
+        <span class="text-xs text-gray-500">Regional Distribution</span>
+    </div>
+    <div id="malawiMap" class="w-full h-80 rounded border border-gray-200 z-10"></div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Center map on Malawi
+        const map = L.map('malawiMap').setView([-13.2543, 34.3015], 6);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        const clinicMarkers = JSON.parse(
+            document.getElementById('clinic-markers-data').textContent
+        );
+
+        clinicMarkers.forEach(c => {
+            L.marker([c.lat, c.lng])
+                .addTo(map)
+                .bindPopup(`<strong>${c.code}</strong><br>${c.name}`);
+        });
+
+        setTimeout(function () {
+            map.invalidateSize();
+        }, 0);
+    });
+</script>
+{% endblock %}

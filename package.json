@@ -1,0 +1,16 @@
+{
+  "name": "poms-malawi-frontend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+  "watch:css": "npx @tailwindcss/cli -i ./static/css/input.css -o ./static/css/output.css --watch",
+  "build:css": "npx @tailwindcss/cli -i ./static/css/input.css -o ./static/css/output.css --minify"
+},
+  "keywords": [],
+  "type": "commonjs",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

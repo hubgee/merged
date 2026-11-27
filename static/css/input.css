@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+@source "../templates";
+
+@theme {
+  --color-pomsGreen: #368729;
+  --color-pomsDarkGreen: #26611d;
+  --color-pomsOrange: #CD4401;
+  --color-pomsDarkOrange: #a33601;
+}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}{{ person.full_name }} — POMS Malawi{% endblock %}
+
+{% block page_header %}
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+        <h2 class="text-xl font-bold text-gray-900">Administrative information</h2>
+        <p class="text-sm text-gray-500">People — person details</p>
+    </div>
+    <a href="{% url 'people_list' %}"
+       class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-gray-900 transition">
+        <span>&larr; Back to People</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl space-y-6">
+    {% for message in messages %}
+    <div class="px-4 py-3 rounded-lg text-sm font-medium border
+                {% if message.tags and 'error' in message.tags %}bg-red-50 border-red-200 text-red-800
+                {% elif message.tags and 'info' in message.tags %}bg-blue-50 border-blue-200 text-blue-800
+                {% else %}bg-green-50 border-green-200 text-green-800{% endif %}">
+        {{ message }}
+    </div>
+    {% endfor %}
+
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="bg-[#005a32] text-white px-6 py-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h3 class="text-lg font-bold">{{ person.full_name }}</h3>
+                <p class="text-xs text-green-100 mt-0.5">{{ person.organization }}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded bg-white/15 text-xs font-semibold">{{ person.country }}</span>
+                {% if person.active %}
+                <span class="px-2.5 py-1 rounded bg-green-200 text-green-900 text-xs font-semibold">Active</span>
+                {% else %}
+                <span class="px-2.5 py-1 rounded bg-gray-200 text-gray-700 text-xs font-semibold">Inactive</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <dl class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 text-sm">
+            <div>
+                <dt class="text-xs font-medium uppercase text-gray-500">Given name(s)</dt>
+                <dd class="mt-1 text-gray-900">{{ person.given_names }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-medium uppercase text-gray-500">Family name(s)</dt>
+                <dd class="mt-1 text-gray-900">{{ person.family_names }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-medium uppercase text-gray-500">Gender</dt>
+                <dd class="mt-1 text-gray-900">{{ person.gender_display }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-medium uppercase text-gray-500">Highest education</dt>
+                <dd class="mt-1 text-gray-900">{{ person.education_display }}</dd>
+            </div>
+            <div class="sm:col-span-2">
+                <dt class="text-xs font-medium uppercase text-gray-500">Role in PlantwisePlus</dt>
+                <dd class="mt-1 text-gray-900">{{ person.roles }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-medium uppercase text-gray-500">Organization</dt>
+                <dd class="mt-1 text-gray-900">{{ person.organization }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-medium uppercase text-gray-500">Clinic association</dt>
+                <dd class="mt-1 text-gray-900">{{ person.clinic }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-medium uppercase text-gray-500">Telephone</dt>
+                <dd class="mt-1 text-gray-900">{{ person.telephone|default:"-" }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-medium uppercase text-gray-500">Alternative telephone</dt>
+                <dd class="mt-1 text-gray-900">{{ person.alternative_telephone|default:"-" }}</dd>
+            </div>
+            <div class="sm:col-span-2">
+                <dt class="text-xs font-medium uppercase text-gray-500">Email</dt>
+                <dd class="mt-1 text-gray-900">{{ person.email|default:"-" }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-medium uppercase text-gray-500">Administrative division 1</dt>
+                <dd class="mt-1 text-gray-900">{{ person.workplace_division_1 }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-medium uppercase text-gray-500">Administrative division 2</dt>
+                <dd class="mt-1 text-gray-900">{{ person.workplace_division_2 }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-medium uppercase text-gray-500">Administrative division 3</dt>
+                <dd class="mt-1 text-gray-900">{{ person.workplace_division_3 }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-medium uppercase text-gray-500">Locality / town</dt>
+                <dd class="mt-1 text-gray-900">{{ person.workplace_locality }}</dd>
+            </div>
+        </dl>
+
+        <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex flex-wrap items-center justify-end gap-3">
+            {% if user.is_superuser or user.is_staff %}
+            <a href="{% url 'person_update' person.id %}"
+               class="px-5 py-2 rounded-lg bg-pomsGreen hover:bg-green-700 text-white text-sm font-semibold transition">edit person</a>
+            <form method="post" action="{% url 'person_delete' person.id %}"
+                  onsubmit="return confirm('Deactivate {{ person.full_name }}?');">
+                {% csrf_token %}
+                <button type="submit"
+                        class="px-5 py-2 rounded-lg border border-red-300 bg-white hover:bg-red-50 text-red-700 text-sm font-semibold transition cursor-pointer">
+                    deactivate person
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
