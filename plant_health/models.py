@@ -1,5 +1,6 @@
 import uuid
 from django.conf import settings
+from django.core.exceptions import ObjectDoesNotExist
 from django.db import models
 
 class CaseRecordBase(models.Model):
@@ -67,6 +68,24 @@ class CaseRecordBase(models.Model):
     source_updated_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def effective_farmer_gender(self):
+        """Raw gender, falling back to the linked farmer's stored gender.
+
+        Blank/raw values and missing or stale farmer links resolve to an empty
+        string so KPI code can treat them as unknown without raising.
+        """
+        raw = (self.farmer_gender_raw or "").strip()
+        if raw:
+            return raw
+        if not getattr(self, "farmer_id", None):
+            return ""
+        try:
+            farmer = self.farmer
+        except ObjectDoesNotExist:
+            return ""
+        return (farmer.gender or "").strip() if farmer is not None else ""
 
     class Meta:
         abstract = True

@@ -124,7 +124,8 @@ def _build_stats(country, case_rows=None):
         case_rows = _case_rows_for_country(country)
 
     diagnosis_counts = [len(_diagnosis_labels(row)) for row in case_rows]
-    genders = [(row.farmer_gender_raw or "").strip().lower() for row in case_rows]
+    # Prefer the exported value; fall back to the linked Farmer's stored gender.
+    genders = [(row.effective_farmer_gender or "").strip().lower() for row in case_rows]
     female_values = {"female", "f", "woman"}
     known_genders = female_values | {"male", "m"}
     known_count = sum(1 for value in genders if value in known_genders)
