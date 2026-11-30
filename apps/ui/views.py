@@ -17,6 +17,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from clinics.models import Clinic, ClinicPerson, Person, PersonRole
+from clinics.services import expected_sessions_for_clinics
 from data_management.models import DataBatch
 from geography.models import AdministrativeDivision, Country, Locality
 from organizations.models import Organization
@@ -343,6 +344,26 @@ def _analysis_clinic_label(case):
     return (case.clinic_code_raw or "").strip() or "(unknown)"
 
 
+def _analysis_clinic_ids(country, rows):
+    """Resolve case rows to clinics by FK or by exported clinic code."""
+    clinic_ids = set()
+    codes = set()
+    for row in rows:
+        if row.clinic_id:
+            clinic_ids.add(row.clinic_id)
+        else:
+            code = (row.clinic_code_raw or "").strip()
+            if code:
+                codes.add(code)
+    if codes:
+        clinic_ids.update(
+            Clinic.objects.filter(country=country, code__in=codes).values_list(
+                "id", flat=True
+            )
+        )
+    return clinic_ids
+
+
 def _analysis_doctor_label(case):
     if case.plant_doctor_id:
         return case.plant_doctor.full_name
@@ -495,9 +516,21 @@ def _analysis_dataset(request, country):
         for row in rows
         if row.date_recorded is not None
     }
+    recorded_dates = [row.date_recorded for row in rows if row.date_recorded is not None]
+    expected_sessions = expected_sessions_for_clinics(
+        _analysis_clinic_ids(country, rows),
+        min(recorded_dates) if recorded_dates else None,
+        max(recorded_dates) if recorded_dates else None,
+    )
     kpis = {
         "clinics_with_data": len(clinics_with_data),
         "sessions": len(sessions),
+        "expected_sessions": expected_sessions,
+        "sessions_coverage": (
+            round(len(sessions) * 100 / expected_sessions, 1)
+            if expected_sessions
+            else 0
+        ),
         "total_queries": len(rows),
         "single_diagnosis": sum(1 for count in diagnosis_lengths if count == 1),
         "mixed_diagnosis": sum(1 for count in diagnosis_lengths if count > 1),

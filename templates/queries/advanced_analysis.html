@@ -189,6 +189,8 @@
                 <div class="space-y-3">
                     <div class="flex justify-between border-b border-gray-50 pb-2"><span>Number of clinics with submitted data:</span> <span id="statClinics" class="font-bold text-gray-900">{{ analysis_data.kpis.clinics_with_data }}</span></div>
                     <div class="flex justify-between border-b border-gray-50 pb-2"><span>Number of clinic sessions run:</span> <span id="statSessions" class="font-bold text-gray-900">{{ analysis_data.kpis.sessions }}</span></div>
+                    <div class="flex justify-between border-b border-gray-50 pb-2"><span>Expected clinic sessions:</span> <span id="statExpectedSessions" class="font-bold text-gray-900">{{ analysis_data.kpis.expected_sessions }}</span></div>
+                    <div class="flex justify-between border-b border-gray-50 pb-2"><span>Session coverage:</span> <span id="statSessionCoverage" class="font-bold text-gray-900">{{ analysis_data.kpis.sessions_coverage }}%</span></div>
                     <div class="flex justify-between border-b border-gray-50 pb-2"><span>Total number of queries:</span> <span id="statTotalQueries" class="font-bold text-gray-900">{{ analysis_data.kpis.total_queries }}</span></div>
                     <div class="flex justify-between border-b border-gray-50 pb-2"><span>Single diagnosis queries:</span> <span id="statSingleDiag" class="font-bold text-gray-900">{{ analysis_data.kpis.single_diagnosis }}</span></div>
                     <div class="flex justify-between border-b border-gray-50 pb-2"><span>Mixed diagnosis queries:</span> <span id="statMixedDiag" class="font-bold text-gray-900">{{ analysis_data.kpis.mixed_diagnosis }}</span></div>
@@ -568,6 +570,7 @@
         const statMap = {
             statClinics: kpis.clinics_with_data,
             statSessions: kpis.sessions,
+            statExpectedSessions: kpis.expected_sessions,
             statTotalQueries: kpis.total_queries,
             statSingleDiag: kpis.single_diagnosis,
             statMixedDiag: kpis.mixed_diagnosis,
@@ -581,6 +584,10 @@
             const element = document.getElementById(id);
             if (element) element.textContent = fmt(statMap[id]);
         });
+        const coverageElement = document.getElementById("statSessionCoverage");
+        if (coverageElement) {
+            coverageElement.textContent = fmt(kpis.sessions_coverage) + "%";
+        }
 
         const countMap = {
             countAccepted: counts.accepted,
