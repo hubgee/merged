@@ -1,0 +1,157 @@
+domain_code,canonical_term,match_type,pattern,alias_type
+diagnosis,Groundnut rosette,contains,groundnut rosette,alternative
+diagnosis,Cassava bacterial blight,contains,cassava bacterial blight,alternative
+diagnosis,Cassava bacterial blight,contains,cassava bacterial bright,alternative
+diagnosis,Cassava brown streak virus,contains,cassava brown streak,alternative
+diagnosis,Cassava mosaic virus,contains,cassava mosaic,alternative
+diagnosis,Bean common mosaic virus,contains,bean common mosaic,alternative
+diagnosis,Bean common mosaic virus,contains,common bean mosaic,alternative
+diagnosis,Angular leaf spot,contains,angular leaf spot,alternative
+diagnosis,Red spider mite,contains,red spider mite,alternative
+diagnosis,Maize stalk borer,contains,maize stalk borer,alternative
+diagnosis,Maize weevils,contains,maize weevil,alternative
+diagnosis,Diamond back moth,contains,diamond back moth,alternative
+diagnosis,Banana bunchy top,contains,banana bunchy top,alternative
+diagnosis,Banana bunchy top,contains,bunchy top,alternative
+diagnosis,Black sigatoka,contains,black sigatoka,alternative
+diagnosis,Blossom end rot,contains,blossom end rot,alternative
+diagnosis,Blossom end rot,contains,blomosom end rot,alternative
+diagnosis,Soybean rust,contains,soybean rust,alternative
+diagnosis,Soybean rust,contains,soyabean rust,alternative
+diagnosis,Larger grain borer,contains,larger grain borer,alternative
+diagnosis,African armyworm,contains,african armyworm,alternative
+diagnosis,Fall armyworm,contains,fall armyworm,alternative
+diagnosis,Fall armyworm,contains,fallarmyworm,alternative
+diagnosis,Fall armyworm,contains,fall army worm,alternative
+diagnosis,Potato mosaic,contains,potato mosaic,alternative
+diagnosis,Maize streak virus,contains,maize streak virus,alternative
+diagnosis,Downy mildew,contains,downy mildew,alternative
+diagnosis,Powdery mildew,contains,powdery mildew,alternative
+diagnosis,Bacterial wilt,contains,bacterial wilt,alternative
+diagnosis,Bacterial blight,contains,bacterial blight,alternative
+diagnosis,Late blight,contains,late blight,alternative
+diagnosis,Early blight,contains,early blight,alternative
+diagnosis,Leaf miner,contains,leaf miner,alternative
+diagnosis,Leaf roller,contains,leaf roller,alternative
+diagnosis,Leaf eaters,contains,leaf eater,alternative
+diagnosis,Leaf loopers,contains,leaf looper,alternative
+diagnosis,Leaf spot,contains,leaf spot,alternative
+diagnosis,Onion thrips,contains,onion thrips,alternative
+diagnosis,Cassava mealybug,contains,cassava mealybug,alternative
+diagnosis,Head smut,contains,head smut,alternative
+diagnosis,Head smut,contains,headsmut,alternative
+diagnosis,Brown spot,contains,brown spot,alternative
+diagnosis,Common rust,contains,common rust,alternative
+diagnosis,Groundnut rust,contains,groundnut rust,alternative
+diagnosis,Witchweed,contains,witch weed,alternative
+diagnosis,Witchweed,contains,witchweed,alternative
+diagnosis,Striga,contains,striga,alternative
+diagnosis,Anthracnose,contains,anthracnose,alternative
+diagnosis,Nutrient deficiency,contains,nutrient deficiency,alternative
+diagnosis,Nitrogen deficiency,contains,nitrogen deficiency,alternative
+diagnosis,Phosphorus deficiency,contains,phosphorus deficiency,alternative
+diagnosis,Nematodes,contains,nematode,alternative
+diagnosis,Cutworms,contains,cutworm,alternative
+diagnosis,Leafhopper,contains,leafhopper,alternative
+diagnosis,Tuta absoluta,contains,tuta obusoluta,alternative
+diagnosis,Aphids,contains,aphid,alternative
+diagnosis,Bean beetle,contains,bean beetle,alternative
+diagnosis,Bean beetle,contains,bean bettle,alternative
+diagnosis,Bean beetle,contains,bean beetle,alternative
+diagnosis,Termites,contains,termite,alternative
+diagnosis,Rosette,contains,rosette,alternative
+diagnosis,Rosette,contains,rossette,alternative
+diagnosis,Grasshopper,contains,grasshopper,alternative
+diagnosis,Caterpillar,contains,caterpillar,alternative
+crop,Beans,exact,bean,alternative
+crop,Beans,exact,beans,alternative
+crop,Beans,exact,phaselous,alternative
+crop,Beans,exact,phaselous beans,alternative
+crop,Beans,exact,phaseolus beans,alternative
+crop,Beans,exact,common bean,alternative
+crop,Beans,exact,common beans,alternative
+crop,Beans,exact,com. common beans,alternative
+crop,Beans,exact,com.common beans,alternative
+crop,Beans,exact,common beans common beans,alternative
+crop,Maize,exact,maize (dimba cultivation),alternative
+crop,Maize,exact,maize grain,alternative
+crop,Maize,exact,maize rain fed,alternative
+crop,Maize,exact,maize storage,alternative
+crop,Maize,exact,maizs,alternative
+crop,Maize,exact,naize,alternative
+crop,Groundnut,exact,groundnut,alternative
+crop,Groundnut,exact,groundnuts,alternative
+crop,Groundnut,exact,ground nut,alternative
+crop,Groundnut,exact,ground nuts,alternative
+crop,Groundnut,exact,g/nuts,alternative
+crop,Groundnut,exact,g/ nuts,alternative
+crop,Groundnut,exact,gnuts,alternative
+crop,Groundnut,exact,groundbrans,alternative
+crop,Groundnut,exact,groundnut storage,alternative
+crop,Soybean,exact,soy bean,alternative
+crop,Soybean,exact,soybean,alternative
+crop,Soybean,exact,soyabean,alternative
+crop,Soybean,exact,soyabeans,alternative
+crop,Soybean,exact,soya,alternative
+crop,Soybean,exact,soya beans,alternative
+crop,Soybean,exact,soya bean,alternative
+crop,Potato,exact,potato,alternative
+crop,Potato,exact,potatoes,alternative
+crop,Potato,exact,irish potato,alternative
+crop,Sweet potato,exact,sweet potato,alternative
+crop,Sweet potato,exact,sweet potatoes,alternative
+crop,Sweet potato,exact,sweetpotato,alternative
+crop,Sweet potato,exact,sweat potatoes,alternative
+crop,Sweet potato,exact,s/potatoes,alternative
+crop,Sweet potato,exact,sweetpotato nursery,alternative
+crop,Sweet potato,exact,sweetpotato storage,alternative
+crop,Tomato,exact,tomato,alternative
+crop,Tomato,exact,tomatoes,alternative
+crop,Tomato,exact,a tomato,alternative
+crop,Chinese cabbage,exact,chinese cabbage,alternative
+crop,Chinese cabbage,exact,chinese,alternative
+crop,Eggplant,exact,eggplant,alternative
+crop,Eggplant,exact,eggplants,alternative
+crop,Eggplant,exact,egg plant,alternative
+crop,Eggplant,exact,egg plants,alternative
+crop,Pumpkin,exact,pumpkin,alternative
+crop,Pumpkin,exact,pumpkin leaves,alternative
+crop,Pumpkin,exact,pampkin leaves,alternative
+crop,Mustard,exact,mustard,alternative
+crop,Mustard,exact,mastard,alternative
+crop,Pigeon pea,exact,pigeon pea,alternative
+crop,Pigeon pea,exact,pigeon peas,alternative
+crop,Pigeon pea,exact,pegion pea,alternative
+crop,Pigeon pea,exact,pegion peas,alternative
+crop,Pigeon pea,exact,peagion pea,alternative
+crop,Avocado pear,exact,avocado pear,alternative
+crop,Avocado pear,exact,avocado pear tree,alternative
+crop,Citrus,exact,citrus,alternative
+crop,Citrus,exact,citrus fruit,alternative
+crop,Citrus,exact,citrus fruits,alternative
+crop,Cucumber,exact,cucumber,alternative
+crop,Cucumber,exact,cucumbers,alternative
+crop,Chili pepper,exact,chili pepper,alternative
+crop,Chili pepper,exact,chillies,alternative
+crop,Okra,exact,okra,alternative
+crop,Okra,exact,ocra,alternative
+crop,Orange,exact,orange,alternative
+crop,Orange,exact,oranges,alternative
+crop,Orange,exact,orange tree,alternative
+crop,Lemon,exact,lemon,alternative
+crop,Lemon,exact,lemons,alternative
+crop,Lemon,exact,lemon tree,alternative
+crop,Tangerine,exact,tangerine,alternative
+crop,Tangerine,exact,tangerines,alternative
+crop,Mango,exact,mango,alternative
+crop,Mango,exact,mango trees,alternative
+crop,Papaya,exact,papaya,alternative
+crop,Papaya,exact,pawpaw,alternative
+crop,Papaya,exact,pawpaws,alternative
+plant_part,Leaves,exact,leaf,alternative
+plant_part,Stem/shoot,exact,stem,alternative
+plant_part,Root/tuber,exact,root,alternative
+plant_part,Fruit/grain,exact,fruit,alternative
+symptom,Wilting,exact,wilted,alternative
+symptom,Yellowing,exact,yellow,alternative
+recommendation_type,Biological control,exact,biological,alternative
